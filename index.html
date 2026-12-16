@@ -1,0 +1,2229 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#e5a93c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="VencerLab">
+<meta name="author" content="Vincent">
+<meta name="copyright" content="© 2026 Vincent. All Rights Reserved.">
+<title>VencerLab — DIY Fragrance & Batch Studio</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root {
+  --bg: #0e0c0a;
+  --surface: #171411;
+  --surface-2: #221d18;
+  --text: #f5efe6;
+  --muted: #a69b8d;
+  --accent: #e5a93c;
+  --accent-ink: #140f06;
+  --border: rgba(245, 239, 230, 0.11);
+  --ok: #2ecc71;
+  --warn: #f39c12;
+  --err: #ff5252;
+  --radius: 14px;
+  --radius-sm: 10px;
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.45;
+  min-height: 100%;
+  overflow-x: hidden;
+}
+
+.num, .mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.app-shell {
+  max-width: 720px;
+  margin: 0 auto;
+  min-height: 100dvh;
+  padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+}
+
+/* Top Sticky Telemetry */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: rgba(14, 12, 10, 0.92);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+  padding: calc(10px + env(safe-area-inset-top, 0px)) 14px 10px;
+}
+
+.topbar-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+
+.brand-mark {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 800;
+  font-size: 15px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.brand-title {
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+.brand-sub {
+  font-size: 11px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.chip-btn {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  border-radius: 999px;
+  padding: 5px 10px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.chip-btn.active {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+}
+
+.telemetry-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+
+.tele-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 6px 8px;
+}
+
+.tele-label {
+  font-size: 10px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.tele-val {
+  font-size: 13px;
+  font-weight: 700;
+  margin-top: 1px;
+}
+
+.tele-sub {
+  font-size: 10px;
+  color: var(--muted);
+}
+
+/* Linked Strip */
+.linked-strip {
+  margin-top: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 6px 10px;
+  font-size: 11px;
+}
+
+.linked-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.link-pill {
+  background: rgba(229, 169, 60, 0.14);
+  color: var(--accent);
+  border: 1px solid rgba(229, 169, 60, 0.35);
+  border-radius: 999px;
+  padding: 2px 8px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Main Content */
+.main-content {
+  padding: 12px 14px;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px;
+  margin-bottom: 12px;
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.card-title {
+  font-size: 13px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.row-2 {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.row-3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.field label {
+  font-size: 11px;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+input[type="text"],
+input[type="number"],
+input[type="date"],
+select,
+textarea {
+  width: 100%;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: var(--text);
+  border-radius: var(--radius-sm);
+  padding: 8px 10px;
+  font-size: 13px;
+  font-family: inherit;
+  outline: none;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: var(--accent);
+}
+
+/* Segmented Controls */
+.seg {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 3px;
+  gap: 3px;
+}
+
+.seg.two {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.seg-btn {
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  padding: 7px 6px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.seg-btn.active {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+/* IFRA Alert */
+.ifra-alert {
+  border: 1px solid rgba(255, 82, 82, 0.5);
+  background: rgba(255, 82, 82, 0.12);
+  border-radius: var(--radius);
+  padding: 11px 12px;
+  margin-bottom: 12px;
+}
+
+.ifra-alert-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-weight: 700;
+  color: #ff8a8a;
+  font-size: 13px;
+  margin-bottom: 6px;
+}
+
+.ifra-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  padding: 5px 0;
+  border-top: 1px dashed rgba(255, 82, 82, 0.25);
+}
+
+/* Oil Cards */
+.oil-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 11px 12px;
+  margin-bottom: 9px;
+  transition: border-color 0.15s ease;
+}
+
+.oil-card.over-ifra {
+  border-color: var(--err);
+  background: rgba(255, 82, 82, 0.06);
+}
+
+.oil-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.oil-name {
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.oil-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 4px;
+}
+
+.badge {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--muted);
+  border: 1px solid var(--border);
+}
+
+.badge.ok {
+  color: var(--ok);
+  border-color: rgba(46, 204, 113, 0.35);
+  background: rgba(46, 204, 113, 0.1);
+}
+
+.badge.warn {
+  color: var(--warn);
+  border-color: rgba(243, 156, 18, 0.35);
+  background: rgba(243, 156, 18, 0.12);
+}
+
+.badge.err {
+  color: #ff8a8a;
+  border-color: rgba(255, 82, 82, 0.5);
+  background: rgba(255, 82, 82, 0.16);
+}
+
+.oil-sync-line {
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--muted);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.stepper {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.step-btn {
+  width: 42px;
+  height: 38px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 18px;
+  font-weight: 700;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+
+.step-btn:active {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.step-input {
+  flex: 1;
+  text-align: center;
+  font-weight: 700;
+  font-size: 14px !important;
+  height: 38px;
+}
+
+/* Action Buttons */
+.btn {
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  border-radius: var(--radius-sm);
+  padding: 9px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.btn:active {
+  transform: scale(0.99);
+}
+
+.btn.primary {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+}
+
+.btn.sm {
+  padding: 6px 9px;
+  font-size: 11px;
+  border-radius: 8px;
+}
+
+.btn.danger {
+  border-color: rgba(255, 82, 82, 0.45);
+  color: #ff8a8a;
+  background: rgba(255, 82, 82, 0.1);
+}
+
+.btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Scale Table */
+.table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+th, td {
+  padding: 8px 8px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+}
+
+th {
+  background: var(--surface-2);
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+tr:last-child td {
+  border-bottom: none;
+}
+
+.right {
+  text-align: right;
+}
+
+/* Progress Bar */
+.progress-track {
+  height: 8px;
+  background: var(--surface-2);
+  border-radius: 999px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  margin: 8px 0;
+}
+
+.progress-fill {
+  height: 100%;
+  background: var(--accent);
+  transition: width 0.2s ease;
+}
+
+/* Bottom Navigation */
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 35;
+  background: rgba(14, 12, 10, 0.95);
+  backdrop-filter: blur(12px);
+  border-top: 1px solid var(--border);
+  padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
+}
+
+.nav-inner {
+  max-width: 720px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+}
+
+.nav-btn {
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  padding: 6px 4px;
+  border-radius: 10px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.nav-btn.active {
+  color: var(--accent);
+  background: rgba(229, 169, 60, 0.12);
+}
+
+/* Toast */
+.toast {
+  position: fixed;
+  bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+  left: 50%;
+  transform: translateX(-50%) translateY(16px);
+  background: var(--text);
+  color: var(--bg);
+  padding: 8px 14px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  z-index: 60;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  max-width: 90vw;
+  text-align: center;
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+.hidden {
+  display: none !important;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.footer-note {
+  text-align: center;
+  font-size: 11px;
+  color: var(--muted);
+  padding: 12px 8px 20px;
+}
+
+@media (max-width: 420px) {
+  .telemetry-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .row-2, .row-3 {
+    grid-template-columns: 1fr;
+  }
+}
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <header class="topbar">
+    <div class="topbar-head">
+      <div class="brand">
+        <div class="brand-mark">V</div>
+        <div style="min-width:0">
+          <div class="brand-title">VencerLab</div>
+          <div class="brand-sub" id="uiSubtitle">DIY Fragrance & Batch Studio • © 2026 Vincent</div>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button type="button" class="chip-btn" id="btnHideMode" data-action="toggle-hide-mode">Mode Hide</button>
+        <button type="button" class="chip-btn" id="btnLang" data-action="toggle-lang">ID / EN</button>
+      </div>
+    </div>
+
+    <div class="telemetry-grid" id="telemetryGrid">
+      <div class="tele-box">
+        <div class="tele-label" id="lblTeleOil">Total Bibit</div>
+        <div class="tele-val num" id="teleOil">0.00 g</div>
+        <div class="tele-sub num" id="teleOilVol">0.00 mL</div>
+      </div>
+      <div class="tele-box">
+        <div class="tele-label" id="lblTeleSolvent">Pelarut</div>
+        <div class="tele-val num" id="teleSolvent">0.00 mL</div>
+        <div class="tele-sub num" id="teleSolventGram">0.00 g</div>
+      </div>
+      <div class="tele-box">
+        <div class="tele-label" id="lblTeleTotal">Total Batch</div>
+        <div class="tele-val num" id="teleTotal">30.00 mL</div>
+        <div class="tele-sub num" id="teleTotalGram">0.00 g</div>
+      </div>
+      <div class="tele-box">
+        <div class="tele-label" id="lblTeleConc">Konsentrasi</div>
+        <div class="tele-val num" id="teleConc">0.0%</div>
+        <div class="tele-sub" id="teleTier">Fresh / Mist</div>
+      </div>
+    </div>
+
+    <div class="linked-strip" id="linkedStrip">
+      <div class="linked-pills" id="linkedPills"></div>
+      <button type="button" class="chip-btn" data-action="new-formula" id="btnNewFormula">Racik Baru</button>
+    </div>
+  </header>
+
+  <main class="main-content" id="appMain"></main>
+
+  <footer class="footer-note">
+    VencerLab Studio • Hak Cipta © 2026 Vincent. Seluruh hak cipta dilindungi.
+  </footer>
+</div>
+
+<nav class="bottom-nav" aria-label="Navigasi Utama">
+  <div class="nav-inner">
+    <button type="button" class="nav-btn active" data-tab="mix" id="navMix">
+      <span class="mono">01</span>
+      <span id="navLblMix">Racik</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="recipes" id="navRecipes">
+      <span class="mono">02</span>
+      <span id="navLblRecipes">Resep</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="tracker" id="navTracker">
+      <span class="mono" id="navTrackerBadge">03</span>
+      <span id="navLblTracker">Tracker</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="settings" id="navSettings">
+      <span class="mono">04</span>
+      <span id="navLblSettings">Setelan</span>
+    </button>
+  </div>
+</nav>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function() {
+  "use strict";
+
+  const STORAGE_KEY = "vencerlab_vincent_v1";
+  const LEGACY_KEYS = ["vencerlab_state_v1", "vencerlab_v3", "aetherlab_v3", "aetherlab_v2"];
+
+  const IFRA_CATEGORIES = {
+    "4": { code: "Cat 4", nameId: "Cat 4 — Fine Fragrance (EDP / Extrait)", nameEn: "Cat 4 — Fine Fragrance (EDP / Extrait)", factor: 1.0 },
+    "5A": { code: "Cat 5A", nameId: "Cat 5A — Body Mist & Leave-on Lotion", nameEn: "Cat 5A — Body Mist & Leave-on Lotion", factor: 0.45 },
+    "2": { code: "Cat 2", nameId: "Cat 2 — Deodorant & Body Spray", nameEn: "Cat 2 — Deodorant & Body Spray", factor: 0.25 },
+    "10A": { code: "Cat 10A", nameId: "Cat 10A — Reed Diffuser & Room Spray", nameEn: "Cat 10A — Reed Diffuser & Room Spray", factor: 1.35 }
+  };
+
+  const DEFAULT_OILS = [
+    { id: "thick_oud", name: "Thick Oud", note: "Base", sg: 0.96, ifraCat4MaxPct: 12.0, ml: 1.8 },
+    { id: "musky_light_oud", name: "Musky Light Oud", note: "Base", sg: 0.92, ifraCat4MaxPct: 18.0, ml: 1.2 },
+    { id: "creamy_vanilla", name: "Creamy Vanilla", note: "Base", sg: 0.94, ifraCat4MaxPct: 10.0, ml: 1.4 },
+    { id: "honey_sweet", name: "Honey Sweet", note: "Heart", sg: 0.95, ifraCat4MaxPct: 8.0, ml: 0.6 },
+    { id: "fresh_powdery", name: "Fresh Powdery", note: "Heart", sg: 0.90, ifraCat4MaxPct: 15.0, ml: 0.8 },
+    { id: "soapy_floral", name: "Soapy Floral", note: "Heart", sg: 0.89, ifraCat4MaxPct: 14.0, ml: 0.5 },
+    { id: "fresh_fruity", name: "Fresh Fruity", note: "Top", sg: 0.87, ifraCat4MaxPct: 16.0, ml: 0.7 }
+  ];
+
+  const DEFAULT_RECIPES = [
+    {
+      id: "rec_oud_vanilla",
+      name: "Oud Vanilla Extrait 30mL",
+      bottleMl: 30,
+      ifraCat: "4",
+      basis: "volume",
+      notes: "Blend woody oud & creamy vanilla untuk harian.",
+      oilMl: {
+        thick_oud: 2.4,
+        musky_light_oud: 1.8,
+        creamy_vanilla: 2.1,
+        honey_sweet: 0.9,
+        fresh_powdery: 1.0,
+        soapy_floral: 0.4,
+        fresh_fruity: 0.4
+      }
+    },
+    {
+      id: "rec_fresh_woody",
+      name: "Crisp Citrus & Musky Oud",
+      bottleMl: 50,
+      ifraCat: "4",
+      basis: "volume",
+      notes: "Pembukaan segar fruity-floral dengan base oud musk.",
+      oilMl: {
+        thick_oud: 1.5,
+        musky_light_oud: 2.5,
+        creamy_vanilla: 1.2,
+        honey_sweet: 0.5,
+        fresh_powdery: 1.8,
+        soapy_floral: 1.5,
+        fresh_fruity: 2.0
+      }
+    }
+  ];
+
+  const THEMES = {
+    amber: {
+      nameId: "Dark Amber Oud",
+      nameEn: "Dark Amber Oud",
+      vars: {
+        "--bg": "#0e0c0a",
+        "--surface": "#171411",
+        "--surface-2": "#221d18",
+        "--text": "#f5efe6",
+        "--muted": "#a69b8d",
+        "--accent": "#e5a93c",
+        "--accent-ink": "#140f06"
+      }
+    },
+    emerald: {
+      nameId: "Botanical Emerald",
+      nameEn: "Botanical Emerald",
+      vars: {
+        "--bg": "#09110e",
+        "--surface": "#101c17",
+        "--surface-2": "#182821",
+        "--text": "#e9f5ef",
+        "--muted": "#92b0a2",
+        "--accent": "#34d399",
+        "--accent-ink": "#061811"
+      }
+    },
+    rose: {
+      nameId: "Velvet Rose",
+      nameEn: "Velvet Rose",
+      vars: {
+        "--bg": "#110b0e",
+        "--surface": "#1c1217",
+        "--surface-2": "#291a22",
+        "--text": "#f9eef3",
+        "--muted": "#b89ba8",
+        "--accent": "#f472b6",
+        "--accent-ink": "#1f0713"
+      }
+    },
+    light: {
+      nameId: "Apothecary Light",
+      nameEn: "Apothecary Light",
+      vars: {
+        "--bg": "#f6f3ee",
+        "--surface": "#ffffff",
+        "--surface-2": "#ece6dc",
+        "--text": "#1b1815",
+        "--muted": "#665e54",
+        "--accent": "#b4690e",
+        "--accent-ink": "#ffffff"
+      }
+    }
+  };
+
+  function createDefaultState() {
+    return {
+      lang: "id",
+      tab: "mix",
+      unitMode: "gram", // "gram" | "ml" | "drops"
+      basis: "volume", // "volume" | "weight"
+      ifraCat: "4",
+      hideMode: false,
+      hideZeroOils: false,
+      showScaleTable: true,
+      themeId: "amber",
+      customTheme: {
+        accent: "#e5a93c",
+        bg: "#0e0c0a",
+        surface: "#171411",
+        text: "#f5efe6"
+      },
+      dropsPerMl: 20,
+      bottleMl: 30,
+      solventSplit: {
+        alcohol: 0.85,
+        fixative: 0.12,
+        water: 0.03
+      },
+      solventSg: {
+        alcohol: 0.81,
+        fixative: 1.02,
+        water: 1.00
+      },
+      oils: DEFAULT_OILS.map(o => ({ ...o })),
+      recipes: DEFAULT_RECIPES.map(r => ({ ...r, oilMl: { ...r.oilMl } })),
+      batches: [
+        {
+          id: "batch_init_1",
+          name: "Batch #01 — Oud Vanilla Extrait",
+          recipeId: "rec_oud_vanilla",
+          createdDate: daysAgoIso(5),
+          macerationDays: 14,
+          status: "macerating",
+          volumeMl: 30,
+          totalGram: 25.42,
+          concPct: 30.0,
+          ifraCat: "4",
+          ifraSafe: true,
+          oilMl: {
+            thick_oud: 2.4,
+            musky_light_oud: 1.8,
+            creamy_vanilla: 2.1,
+            honey_sweet: 0.9,
+            fresh_powdery: 1.0,
+            soapy_floral: 0.4,
+            fresh_fruity: 0.4
+          },
+          logs: [
+            { date: daysAgoIso(5), note: "Mixing selesai, botol kaca gelap ditutup rapat." }
+          ]
+        }
+      ],
+      activeRecipeId: "rec_oud_vanilla",
+      activeBatchId: "batch_init_1",
+      lastOverIds: []
+    };
+  }
+
+  function daysAgoIso(days) {
+    const d = new Date(Date.now() - days * 86400000);
+    return d.toISOString().slice(0, 10);
+  }
+
+  function todayIso() {
+    return new Date().toISOString().slice(0, 10);
+  }
+
+  function round4(n) {
+    const x = Number(n);
+    if (!Number.isFinite(x)) return 0;
+    return Math.round(x * 10000) / 10000;
+  }
+
+  function round2(n) {
+    const x = Number(n);
+    if (!Number.isFinite(x)) return 0;
+    return Math.round(x * 100) / 100;
+  }
+
+  function fmtGram(g) {
+    return round2(g).toFixed(2) + " g";
+  }
+
+  function fmtMl(ml) {
+    return round2(ml).toFixed(2) + " mL";
+  }
+
+  function fmtDrops(ml, dpm) {
+    return Math.max(0, Math.round(round4(ml) * dpm)) + " tts";
+  }
+
+  function loadState() {
+    const base = createDefaultState();
+    const candidates = [STORAGE_KEY, ...LEGACY_KEYS];
+    for (const key of candidates) {
+      try {
+        const raw = localStorage.getItem(key);
+        if (!raw) continue;
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== "object") continue;
+
+        const merged = {
+          ...base,
+          ...parsed,
+          solventSplit: { ...base.solventSplit, ...(parsed.solventSplit || {}) },
+          solventSg: { ...base.solventSg, ...(parsed.solventSg || {}) },
+          customTheme: { ...base.customTheme, ...(parsed.customTheme || {}) }
+        };
+
+        if (Array.isArray(parsed.oils) && parsed.oils.length > 0) {
+          merged.oils = parsed.oils.map((o, idx) => ({
+            id: String(o.id || ("oil_" + idx)),
+            name: String(o.name || ("Bibit " + (idx + 1))),
+            note: ["Top", "Heart", "Base"].includes(o.note) ? o.note : "Base",
+            sg: Math.max(0.5, Math.min(2.5, Number(o.sg) || 0.92)),
+            ifraCat4MaxPct: Math.max(0.01, Math.min(100, Number(o.ifraCat4MaxPct) || 15)),
+            ml: Math.max(0, round4(o.ml))
+          }));
+        }
+
+        if (Array.isArray(parsed.recipes)) {
+          merged.recipes = parsed.recipes.map((r, idx) => ({
+            id: String(r.id || ("rec_" + idx)),
+            name: String(r.name || ("Resep " + (idx + 1))),
+            bottleMl: Math.max(1, Number(r.bottleMl) || 30),
+            ifraCat: IFRA_CATEGORIES[r.ifraCat] ? r.ifraCat : "4",
+            basis: r.basis === "weight" ? "weight" : "volume",
+            notes: String(r.notes || ""),
+            oilMl: (r.oilMl && typeof r.oilMl === "object") ? { ...r.oilMl } : {}
+          }));
+        }
+
+        if (Array.isArray(parsed.batches)) {
+          merged.batches = parsed.batches.map((b, idx) => ({
+            id: String(b.id || ("batch_" + idx)),
+            name: String(b.name || ("Batch #" + (idx + 1))),
+            recipeId: b.recipeId || null,
+            createdDate: b.createdDate || todayIso(),
+            macerationDays: Math.max(1, Number(b.macerationDays) || 14),
+            status: b.status === "ready" ? "ready" : "macerating",
+            volumeMl: Math.max(0, Number(b.volumeMl) || 30),
+            totalGram: Math.max(0, Number(b.totalGram) || 0),
+            concPct: Math.max(0, Number(b.concPct) || 0),
+            ifraCat: IFRA_CATEGORIES[b.ifraCat] ? b.ifraCat : "4",
+            ifraSafe: b.ifraSafe !== false,
+            oilMl: (b.oilMl && typeof b.oilMl === "object") ? { ...b.oilMl } : {},
+            logs: Array.isArray(b.logs) ? b.logs : []
+          }));
+        }
+
+        merged.dropsPerMl = Math.max(5, Math.min(80, Number(merged.dropsPerMl) || 20));
+        merged.bottleMl = Math.max(1, Math.min(5000, Number(merged.bottleMl) || 30));
+        if (!["gram", "ml", "drops"].includes(merged.unitMode)) merged.unitMode = "gram";
+        if (!["volume", "weight"].includes(merged.basis)) merged.basis = "volume";
+        if (!IFRA_CATEGORIES[merged.ifraCat]) merged.ifraCat = "4";
+        if (!["mix", "recipes", "tracker", "settings"].includes(merged.tab)) merged.tab = "mix";
+        if (merged.lang !== "en") merged.lang = "id";
+
+        return merged;
+      } catch (_) {
+        // lanjut ke kandidat berikutnya
+      }
+    }
+    return base;
+  }
+
+  let state = loadState();
+  let toastTimer = null;
+  let holdTimer = null;
+  let holdInterval = null;
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (_) {
+      // abaikan jika kuota penuh
+    }
+  }
+
+  function showToast(msg) {
+    const el = document.getElementById("toast");
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      el.classList.remove("show");
+    }, 2200);
+  }
+
+  function t(idText, enText) {
+    return state.lang === "en" ? enText : idText;
+  }
+
+  function applyTheme() {
+    const root = document.documentElement;
+    if (state.themeId === "custom") {
+      const c = state.customTheme;
+      root.style.setProperty("--bg", c.bg);
+      root.style.setProperty("--surface", c.surface);
+      root.style.setProperty("--surface-2", c.surface);
+      root.style.setProperty("--text", c.text);
+      root.style.setProperty("--accent", c.accent);
+      root.style.setProperty("--accent-ink", "#111111");
+    } else {
+      const th = THEMES[state.themeId] || THEMES.amber;
+      Object.entries(th.vars).forEach(([k, v]) => root.style.setProperty(k, v));
+    }
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) {
+      metaTheme.setAttribute("content", getComputedStyle(root).getPropertyValue("--accent").trim() || "#e5a93c");
+    }
+  }
+
+  function getIfraLimitPct(oil, catKey) {
+    const basePct = Math.max(0.01, Number(oil.ifraCat4MaxPct) || 15);
+    const cat = IFRA_CATEGORIES[catKey] || IFRA_CATEGORIES["4"];
+    return round2(basePct * cat.factor);
+  }
+
+  function computeFormula() {
+    const bottleMl = Math.max(1, Number(state.bottleMl) || 30);
+    const dpm = Math.max(5, Number(state.dropsPerMl) || 20);
+    const basis = state.basis; // "volume" or "weight"
+
+    const splitRaw = state.solventSplit;
+    const sumSplit = Math.max(0.0001, (Number(splitRaw.alcohol) || 0) + (Number(splitRaw.fixative) || 0) + (Number(splitRaw.water) || 0));
+    const normSplit = {
+      alcohol: (Number(splitRaw.alcohol) || 0) / sumSplit,
+      fixative: (Number(splitRaw.fixative) || 0) / sumSplit,
+      water: (Number(splitRaw.water) || 0) / sumSplit
+    };
+
+    const avgSolventSg =
+      normSplit.alcohol * (Number(state.solventSg.alcohol) || 0.81) +
+      normSplit.fixative * (Number(state.solventSg.fixative) || 1.02) +
+      normSplit.water * (Number(state.solventSg.water) || 1.00);
+
+    let oilTotalMl = 0;
+    let oilTotalGram = 0;
+
+    const perOil = state.oils.map(oil => {
+      const ml = Math.max(0, round4(oil.ml));
+      const sg = Math.max(0.5, Math.min(2.5, Number(oil.sg) || 0.92));
+      const gram = round4(ml * sg);
+      const drops = Math.max(0, Math.round(ml * dpm));
+      oilTotalMl = round4(oilTotalMl + ml);
+      oilTotalGram = round4(oilTotalGram + gram);
+      return { oil, ml, sg, gram, drops };
+    });
+
+    oilTotalMl = round4(oilTotalMl);
+    oilTotalGram = round4(oilTotalGram);
+
+    let solventTotalMl = 0;
+    let solventTotalGram = 0;
+    let totalMl = bottleMl;
+    let totalGram = 0;
+    let concPct = 0;
+
+    if (basis === "volume") {
+      solventTotalMl = Math.max(0, round4(bottleMl - oilTotalMl));
+      solventTotalGram = round4(solventTotalMl * avgSolventSg);
+      totalMl = round4(oilTotalMl + solventTotalMl);
+      totalGram = round4(oilTotalGram + solventTotalGram);
+      concPct = totalMl > 0 ? round2((oilTotalMl / totalMl) * 100) : 0;
+    } else {
+      // Weight basis: target total gram matches bottleMl * avgSolventSg as practical reference mass
+      const targetTotalGram = round2(bottleMl * avgSolventSg);
+      solventTotalGram = Math.max(0, round4(targetTotalGram - oilTotalGram));
+      solventTotalMl = avgSolventSg > 0 ? round4(solventTotalGram / avgSolventSg) : 0;
+      totalGram = round4(oilTotalGram + solventTotalGram);
+      totalMl = round4(oilTotalMl + solventTotalMl);
+      concPct = totalGram > 0 ? round2((oilTotalGram / totalGram) * 100) : 0;
+    }
+
+    const solventParts = [
+      {
+        key: "alcohol",
+        name: t("Etanol / Alkohol", "Ethanol / Alcohol"),
+        ml: round4(solventTotalMl * normSplit.alcohol),
+        gram: round4(solventTotalMl * normSplit.alcohol * (Number(state.solventSg.alcohol) || 0.81))
+      },
+      {
+        key: "fixative",
+        name: t("Fixative (DPG)", "Fixative (DPG)"),
+        ml: round4(solventTotalMl * normSplit.fixative),
+        gram: round4(solventTotalMl * normSplit.fixative * (Number(state.solventSg.fixative) || 1.02))
+      },
+      {
+        key: "water",
+        name: t("Aquades / Air", "Distilled Water"),
+        ml: round4(solventTotalMl * normSplit.water),
+        gram: round4(solventTotalMl * normSplit.water * (Number(state.solventSg.water) || 1.00))
+      }
+    ];
+
+    const denom = basis === "volume" ? Math.max(0.0001, totalMl) : Math.max(0.0001, totalGram);
+
+    const auditedOils = perOil.map(item => {
+      const actualPct = basis === "volume"
+        ? round2((item.ml / denom) * 100)
+        : round2((item.gram / denom) * 100);
+      const maxPct = getIfraLimitPct(item.oil, state.ifraCat);
+      const isOver = actualPct > maxPct + 0.001;
+      const isWarn = !isOver && actualPct >= maxPct * 0.8;
+
+      // Max allowed in current basis
+      let maxAllowedMl = 0;
+      let maxAllowedGram = 0;
+      if (basis === "volume") {
+        maxAllowedMl = round4((maxPct / 100) * totalMl);
+        maxAllowedGram = round4(maxAllowedMl * item.sg);
+      } else {
+        maxAllowedGram = round4((maxPct / 100) * totalGram);
+        maxAllowedMl = item.sg > 0 ? round4(maxAllowedGram / item.sg) : 0;
+      }
+
+      return {
+        ...item,
+        actualPct,
+        maxPct,
+        isOver,
+        isWarn,
+        maxAllowedMl,
+        maxAllowedGram
+      };
+    });
+
+    const violations = auditedOils.filter(x => x.isOver);
+
+    return {
+      bottleMl,
+      dpm,
+      basis,
+      oilTotalMl,
+      oilTotalGram,
+      solventTotalMl,
+      solventTotalGram,
+      totalMl,
+      totalGram,
+      concPct,
+      solventParts,
+      auditedOils,
+      violations,
+      isOverflow: oilTotalMl > bottleMl + 0.0001
+    };
+  }
+
+  function getConcentrationTier(pct) {
+    if (pct >= 25) return "Extrait";
+    if (pct >= 15) return "Eau de Parfum";
+    if (pct >= 8) return "Eau de Toilette";
+    if (pct >= 3) return "Eau de Cologne";
+    return "Body Mist";
+  }
+
+  function getUnitValueForOil(oil, unitMode, dpm) {
+    const ml = Math.max(0, round4(oil.ml));
+    const sg = Math.max(0.5, Number(oil.sg) || 0.92);
+    if (unitMode === "gram") return round2(ml * sg).toFixed(2);
+    if (unitMode === "drops") return String(Math.max(0, Math.round(ml * dpm)));
+    return round2(ml).toFixed(2);
+  }
+
+  function setOilFromUnitInput(oilId, rawVal, unitMode, dpm) {
+    const oil = state.oils.find(o => o.id === oilId);
+    if (!oil) return;
+    const num = parseFloat(String(rawVal).replace(",", "."));
+    const clean = Number.isFinite(num) && num >= 0 ? num : 0;
+    const sg = Math.max(0.5, Number(oil.sg) || 0.92);
+
+    if (unitMode === "gram") {
+      oil.ml = sg > 0 ? round4(clean / sg) : 0;
+    } else if (unitMode === "drops") {
+      oil.ml = dpm > 0 ? round4(clean / dpm) : 0;
+    } else {
+      oil.ml = round4(clean);
+    }
+  }
+
+  function getStepDelta(unitMode, holdLevel) {
+    if (unitMode === "gram") {
+      if (holdLevel >= 3) return 0.50;
+      if (holdLevel >= 2) return 0.10;
+      if (holdLevel >= 1) return 0.05;
+      return 0.01;
+    }
+    if (unitMode === "drops") {
+      if (holdLevel >= 3) return 10;
+      if (holdLevel >= 2) return 5;
+      if (holdLevel >= 1) return 2;
+      return 1;
+    }
+    // ml
+    if (holdLevel >= 3) return 1.00;
+    if (holdLevel >= 2) return 0.50;
+    if (holdLevel >= 1) return 0.25;
+    return 0.10;
+  }
+
+  function stepOil(oilId, direction, holdLevel) {
+    const oil = state.oils.find(o => o.id === oilId);
+    if (!oil) return;
+    const delta = getStepDelta(state.unitMode, holdLevel);
+    const sg = Math.max(0.5, Number(oil.sg) || 0.92);
+    const dpm = Math.max(5, Number(state.dropsPerMl) || 20);
+
+    let deltaMl = 0;
+    if (state.unitMode === "gram") {
+      deltaMl = delta / sg;
+    } else if (state.unitMode === "drops") {
+      deltaMl = delta / dpm;
+    } else {
+      deltaMl = delta;
+    }
+
+    const nextMl = Math.max(0, round4(oil.ml + direction * deltaMl));
+    oil.ml = nextMl;
+    saveState();
+    updateOilCardInPlace(oilId);
+    updateTopTelemetryAndIfra(true);
+  }
+
+  function updateOilCardInPlace(oilId) {
+    const calc = computeFormula();
+    const item = calc.auditedOils.find(x => x.oil.id === oilId);
+    const card = document.querySelector(`.oil-card[data-oil-id="${oilId}"]`);
+    if (!item || !card) return;
+
+    card.classList.toggle("over-ifra", item.isOver);
+    const inp = card.querySelector(".step-input");
+    if (inp && document.activeElement !== inp) {
+      inp.value = getUnitValueForOil(item.oil, state.unitMode, state.dropsPerMl);
+    }
+
+    const syncEl = card.querySelector(".oil-sync-readout");
+    if (syncEl) {
+      syncEl.textContent = `${fmtGram(item.gram)} • ${fmtMl(item.ml)} • ${item.drops} tts`;
+    }
+
+    const ifraBadge = card.querySelector(".oil-ifra-badge");
+    if (ifraBadge) {
+      ifraBadge.className = "badge oil-ifra-badge " + (item.isOver ? "err" : item.isWarn ? "warn" : "ok");
+      ifraBadge.textContent = `IFRA ${item.actualPct.toFixed(2)}% / ${item.maxPct.toFixed(2)}%` + (item.isOver ? " OVER" : "");
+    }
+  }
+
+  function checkIfraToast(calc) {
+    const overIds = calc.violations.map(v => v.oil.id);
+    const newlyOver = overIds.filter(id => !state.lastOverIds.includes(id));
+    state.lastOverIds = overIds;
+    if (newlyOver.length > 0) {
+      const names = calc.violations
+        .filter(v => newlyOver.includes(v.oil.id))
+        .map(v => `${v.oil.name} (${v.actualPct.toFixed(2)}% > ${v.maxPct.toFixed(2)}%)`)
+        .join(", ");
+      showToast(t("Peringatan IFRA terlewati: ", "IFRA limit exceeded: ") + names);
+    }
+  }
+
+  function updateTopTelemetryAndIfra(notifyIfra) {
+    const calc = computeFormula();
+    if (notifyIfra) checkIfraToast(calc);
+
+    document.getElementById("teleOil").textContent = fmtGram(calc.oilTotalGram);
+    document.getElementById("teleOilVol").textContent = fmtMl(calc.oilTotalMl);
+    document.getElementById("teleSolvent").textContent = fmtMl(calc.solventTotalMl);
+    document.getElementById("teleSolventGram").textContent = fmtGram(calc.solventTotalGram);
+    document.getElementById("teleTotal").textContent = fmtMl(calc.totalMl);
+    document.getElementById("teleTotalGram").textContent = fmtGram(calc.totalGram);
+    document.getElementById("teleConc").textContent = calc.concPct.toFixed(1) + "%";
+    document.getElementById("teleTier").textContent = calc.isOverflow
+      ? t("Melebihi botol!", "Over bottle!")
+      : getConcentrationTier(calc.concPct);
+
+    // Linked strip
+    const linkedPills = document.getElementById("linkedPills");
+    const rec = state.recipes.find(r => r.id === state.activeRecipeId);
+    const batch = state.batches.find(b => b.id === state.activeBatchId);
+    let pillsHtml = "";
+    if (rec) {
+      pillsHtml += `<button type="button" class="link-pill" data-action="jump-tab" data-target-tab="recipes">${t("Resep", "Recipe")}: ${escapeHtml(rec.name)}</button>`;
+    }
+    if (batch) {
+      pillsHtml += `<button type="button" class="link-pill" data-action="jump-tab" data-target-tab="tracker">Batch: ${escapeHtml(batch.name)}</button>`;
+    }
+    if (!pillsHtml) {
+      pillsHtml = `<span class="muted">${t("Racikan bebas (belum tertaut)", "Custom mix (unlinked)")}</span>`;
+    }
+    linkedPills.innerHTML = pillsHtml;
+
+    // Alert box inside mix tab
+    const alertContainer = document.getElementById("ifraAlertContainer");
+    if (alertContainer) {
+      if (calc.violations.length > 0) {
+        const catObj = IFRA_CATEGORIES[state.ifraCat] || IFRA_CATEGORIES["4"];
+        alertContainer.innerHTML = `
+          <div class="ifra-alert">
+            <div class="ifra-alert-head">
+              <span>${t("PERINGATAN BATAS IFRA TERLEWATI", "IFRA LIMIT EXCEEDED")} (${catObj.code})</span>
+              <button type="button" class="btn sm danger" data-action="cap-all-ifra">${t("Cap Semua Aman", "Cap All Safe")}</button>
+            </div>
+            ${calc.violations.map(v => `
+              <div class="ifra-item">
+                <div>
+                  <strong>${escapeHtml(v.oil.name)}</strong>:
+                  <span class="num">${v.actualPct.toFixed(2)}%</span> (Max <span class="num">${v.maxPct.toFixed(2)}%</span> / <span class="num">${fmtGram(v.maxAllowedGram)}</span>)
+                </div>
+                <button type="button" class="btn sm" data-action="cap-one-ifra" data-oil-id="${v.oil.id}">${t("Sesuaikan", "Cap")}</button>
+              </div>
+            `).join("")}
+          </div>
+        `;
+      } else {
+        alertContainer.innerHTML = "";
+      }
+    }
+
+    // Tracker badge
+    const activeCount = state.batches.filter(b => b.status !== "ready").length;
+    const badgeEl = document.getElementById("navTrackerBadge");
+    if (badgeEl) {
+      badgeEl.textContent = activeCount > 0 ? `${activeCount}B` : "03";
+    }
+  }
+
+  function escapeHtml(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function renderMixTab(calc) {
+    const hide = state.hideMode;
+    const visibleOils = state.hideZeroOils
+      ? calc.auditedOils.filter(item => item.ml > 0 || item.isOver)
+      : calc.auditedOils;
+
+    const setupCardHtml = hide ? "" : `
+      <section class="card">
+        <div class="card-header">
+          <div class="card-title">${t("Target Batch & Standar IFRA", "Batch Target & IFRA Standard")}</div>
+          <button type="button" class="chip-btn ${state.hideZeroOils ? "active" : ""}" data-action="toggle-hide-zero">
+            ${t("Sembunyikan 0", "Hide 0")}
+          </button>
+        </div>
+
+        <div class="row-3" style="margin-bottom:10px">
+          <div class="field">
+            <label>${t("Kapasitas / Target (mL)", "Target Volume (mL)")}</label>
+            <input type="number" id="inpBottleMl" class="num" min="1" max="5000" step="1" value="${state.bottleMl}">
+          </div>
+          <div class="field">
+            <label>${t("Basis Hitung", "Calculation Basis")}</label>
+            <select id="selBasis">
+              <option value="volume" ${state.basis === "volume" ? "selected" : ""}>Volume (% v/v)</option>
+              <option value="weight" ${state.basis === "weight" ? "selected" : ""}>Berat (% w/w)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>${t("Kategori IFRA", "IFRA Category")}</label>
+            <select id="selIfraCat">
+              ${Object.entries(IFRA_CATEGORIES).map(([k, v]) => `
+                <option value="${k}" ${state.ifraCat === k ? "selected" : ""}>${escapeHtml(state.lang === "en" ? v.nameEn : v.nameId)}</option>
+              `).join("")}
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>${t("Satuan Input Bibit (0.01g Presisi)", "Ingredient Input Unit (0.01g Precision)")}</label>
+          <div class="seg">
+            <button type="button" class="seg-btn ${state.unitMode === "gram" ? "active" : ""}" data-action="set-unit" data-unit="gram">Gram (0.01g)</button>
+            <button type="button" class="seg-btn ${state.unitMode === "ml" ? "active" : ""}" data-action="set-unit" data-unit="ml">Milliliter (mL)</button>
+            <button type="button" class="seg-btn ${state.unitMode === "drops" ? "active" : ""}" data-action="set-unit" data-unit="drops">${t("Tetes", "Drops")}</button>
+          </div>
+        </div>
+      </section>
+    `;
+
+    const oilsHtml = visibleOils.map(item => {
+      const badgeCls = item.isOver ? "err" : item.isWarn ? "warn" : "ok";
+      const valStr = getUnitValueForOil(item.oil, state.unitMode, state.dropsPerMl);
+      return `
+        <article class="oil-card ${item.isOver ? "over-ifra" : ""}" data-oil-id="${item.oil.id}">
+          <div class="oil-top">
+            <div>
+              <div class="oil-name">${escapeHtml(item.oil.name)}</div>
+              <div class="oil-meta">
+                <span class="badge">${escapeHtml(item.oil.note)}</span>
+                <span class="badge num">SG ${item.sg.toFixed(2)}</span>
+                <span class="badge oil-ifra-badge ${badgeCls}">
+                  IFRA ${item.actualPct.toFixed(2)}% / ${item.maxPct.toFixed(2)}%${item.isOver ? " OVER" : ""}
+                </span>
+              </div>
+            </div>
+            ${item.isOver ? `<button type="button" class="btn sm danger" data-action="cap-one-ifra" data-oil-id="${item.oil.id}">Cap</button>` : ""}
+          </div>
+
+          <div class="oil-sync-line num oil-sync-readout">
+            ${fmtGram(item.gram)} • ${fmtMl(item.ml)} • ${item.drops} tts
+          </div>
+
+          <div class="stepper">
+            <button type="button" class="step-btn" data-hold-dir="-1" data-oil-id="${item.oil.id}" aria-label="Kurangi">-</button>
+            <input type="number" class="step-input num" step="${state.unitMode === "gram" ? "0.01" : state.unitMode === "ml" ? "0.01" : "1"}" min="0" value="${valStr}" data-oil-id="${item.oil.id}">
+            <button type="button" class="step-btn" data-hold-dir="1" data-oil-id="${item.oil.id}" aria-label="Tambah">+</button>
+          </div>
+        </article>
+      `;
+    }).join("");
+
+    // Cumulative 0.01g scale guide (no tare reset)
+    let cumGram = 0;
+    const scaleRows = [];
+    calc.auditedOils.filter(x => x.ml > 0).forEach(x => {
+      const addG = round2(x.gram);
+      cumGram = round2(cumGram + addG);
+      scaleRows.push({
+        name: x.oil.name,
+        addG,
+        cumG: cumGram
+      });
+    });
+    calc.solventParts.filter(p => p.gram > 0).forEach(p => {
+      const addG = round2(p.gram);
+      cumGram = round2(cumGram + addG);
+      scaleRows.push({
+        name: p.name,
+        addG,
+        cumG: cumGram
+      });
+    });
+
+    const scaleCardHtml = hide ? "" : `
+      <section class="card">
+        <div class="card-header">
+          <div class="card-title">${t("Panduan Timbangan 0.01g (Tanpa Tare)", "0.01g Cumulative Scale Guide")}</div>
+          <button type="button" class="chip-btn" data-action="toggle-scale-table">
+            ${state.showScaleTable ? t("Tutup", "Hide") : t("Buka", "Show")}
+          </button>
+        </div>
+        ${state.showScaleTable ? `
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>${t("Bahan", "Ingredient")}</th>
+                  <th class="right">${t("Tuang", "Add")}</th>
+                  <th class="right">${t("Timbangan", "Scale")}</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${scaleRows.length > 0 ? scaleRows.map(r => `
+                  <tr>
+                    <td>${escapeHtml(r.name)}</td>
+                    <td class="right num">+${r.addG.toFixed(2)} g</td>
+                    <td class="right num"><strong>${r.cumG.toFixed(2)} g</strong></td>
+                  </tr>
+                `).join("") : `
+                  <tr><td colspan="3" class="muted">${t("Belum ada bahan yang ditakar.", "No ingredients measured yet.")}</td></tr>
+                `}
+              </tbody>
+            </table>
+          </div>
+        ` : ""}
+
+        <div class="btn-row" style="margin-top:10px">
+          <button type="button" class="btn primary" style="flex:1" data-action="save-recipe-from-mix">
+            ${t("Simpan ke Resep", "Save to Recipes")}
+          </button>
+          <button type="button" class="btn" style="flex:1" data-action="create-batch-from-mix">
+            ${t("Mulai Batch Maserasi", "Start Maceration Batch")}
+          </button>
+          <button type="button" class="btn" data-action="copy-formula">
+            ${t("Salin Formula", "Copy")}
+          </button>
+        </div>
+      </section>
+    `;
+
+    return `
+      <div id="ifraAlertContainer"></div>
+      ${setupCardHtml}
+      <div id="oilsList">${oilsHtml || `<div class="card muted">${t("Tidak ada bibit yang ditampilkan.", "No oils to display.")}</div>`}</div>
+      ${scaleCardHtml}
+    `;
+  }
+
+  function renderRecipesTab(calc) {
+    const listHtml = state.recipes.map(rec => {
+      const isLinked = state.activeRecipeId === rec.id;
+      let sumMl = 0;
+      let sumGram = 0;
+      state.oils.forEach(o => {
+        const ml = Math.max(0, Number((rec.oilMl || {})[o.id]) || 0);
+        sumMl = round4(sumMl + ml);
+        sumGram = round4(sumGram + ml * (Number(o.sg) || 0.92));
+      });
+      const bMl = Math.max(1, Number(rec.bottleMl) || 30);
+      const pct = round2((sumMl / bMl) * 100);
+      return `
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">${escapeHtml(rec.name)} ${isLinked ? `<span class="badge ok">${t("TERTAUT", "LINKED")}</span>` : ""}</div>
+              <div class="muted" style="font-size:11px;margin-top:2px">
+                ${t("Botol", "Bottle")} <span class="num">${bMl} mL</span> • ${t("Bibit", "Oils")} <span class="num">${fmtGram(sumGram)}</span> (<span class="num">${pct.toFixed(1)}%</span>)
+              </div>
+            </div>
+          </div>
+          ${rec.notes ? `<div class="muted" style="font-size:12px;margin-bottom:8px">${escapeHtml(rec.notes)}</div>` : ""}
+          <div class="btn-row">
+            <button type="button" class="btn sm primary" data-action="load-recipe" data-recipe-id="${rec.id}">${t("Muat ke Racik", "Load to Mix")}</button>
+            <button type="button" class="btn sm" data-action="batch-from-recipe" data-recipe-id="${rec.id}">${t("Jadikan Batch", "To Batch")}</button>
+            <button type="button" class="btn sm danger" data-action="delete-recipe" data-recipe-id="${rec.id}">${t("Hapus", "Delete")}</button>
+          </div>
+        </article>
+      `;
+    }).join("");
+
+    return `
+      <section class="card">
+        <div class="card-title" style="margin-bottom:8px">${t("Simpan Racikan Aktif sebagai Resep", "Save Current Mix as Recipe")}</div>
+        <div class="row-2" style="margin-bottom:8px">
+          <div class="field">
+            <label>${t("Nama Resep", "Recipe Name")}</label>
+            <input type="text" id="inpNewRecipeName" placeholder="${t("Contoh: Signature Oud 30mL", "e.g. Signature Oud 30mL")}">
+          </div>
+          <div class="field">
+            <label>${t("Catatan Aroma", "Scent Notes")}</label>
+            <input type="text" id="inpNewRecipeNote" placeholder="${t("Woody, warm, sweet...", "Woody, warm, sweet...")}">
+          </div>
+        </div>
+        <button type="button" class="btn primary" data-action="save-recipe-from-mix">
+          ${t("Simpan Resep Baru", "Save New Recipe")} (${fmtGram(calc.oilTotalGram)} / ${calc.concPct.toFixed(1)}%)
+        </button>
+      </section>
+      ${listHtml || `<div class="card muted">${t("Belum ada resep tersimpan.", "No saved recipes yet.")}</div>`}
+    `;
+  }
+
+  function renderTrackerTab() {
+    const nowMs = Date.now();
+    const cardsHtml = state.batches.map(b => {
+      const startMs = Date.parse(b.createdDate + "T00:00:00") || nowMs;
+      const elapsedDays = Math.max(0, Math.floor((nowMs - startMs) / 86400000));
+      const targetDays = Math.max(1, Number(b.macerationDays) || 14);
+      const pct = Math.min(100, Math.round((elapsedDays / targetDays) * 100));
+      const isReady = b.status === "ready" || elapsedDays >= targetDays;
+      const isLinked = state.activeBatchId === b.id;
+
+      return `
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">${escapeHtml(b.name)} ${isLinked ? `<span class="badge ok">${t("TERTAUT", "LINKED")}</span>` : ""}</div>
+              <div class="muted" style="font-size:11px;margin-top:2px">
+                ${t("Mulai", "Started")} <span class="num">${escapeHtml(b.createdDate)}</span> • ${t("Hari ke", "Day")} <span class="num">${elapsedDays}/${targetDays}</span> • <span class="num">${fmtGram(b.totalGram || 0)}</span>
+              </div>
+            </div>
+            <span class="badge ${isReady ? "ok" : "warn"}">${isReady ? t("SIAP", "READY") : t("MASERASI", "AGING")}</span>
+          </div>
+
+          <div class="progress-track">
+            <div class="progress-fill" style="width:${pct}%"></div>
+          </div>
+
+          <div class="btn-row" style="margin-top:8px">
+            <button type="button" class="btn sm primary" data-action="load-batch" data-batch-id="${b.id}">${t("Muat ke Racik", "Load to Mix")}</button>
+            <button type="button" class="btn sm" data-action="toggle-batch-ready" data-batch-id="${b.id}">${isReady ? t("Tandai Maserasi", "Mark Aging") : t("Tandai Siap", "Mark Ready")}</button>
+            <button type="button" class="btn sm danger" data-action="delete-batch" data-batch-id="${b.id}">${t("Hapus", "Delete")}</button>
+          </div>
+        </article>
+      `;
+    }).join("");
+
+    return `
+      <section class="card">
+        <div class="card-title" style="margin-bottom:8px">${t("Buat Batch Maserasi Baru dari Racikan Aktif", "Create New Maceration Batch from Active Mix")}</div>
+        <div class="row-2" style="margin-bottom:8px">
+          <div class="field">
+            <label>${t("Nama Batch", "Batch Name")}</label>
+            <input type="text" id="inpNewBatchName" placeholder="${t("Contoh: Batch #02 Evening Oud", "e.g. Batch #02 Evening Oud")}">
+          </div>
+          <div class="field">
+            <label>${t("Durasi Maserasi (Hari)", "Maceration Days")}</label>
+            <input type="number" id="inpNewBatchDays" class="num" min="1" max="365" value="14">
+          </div>
+        </div>
+        <button type="button" class="btn primary" data-action="create-batch-from-mix">
+          ${t("Catat Batch ke Tracker", "Log Batch to Tracker")}
+        </button>
+      </section>
+      ${cardsHtml || `<div class="card muted">${t("Belum ada batch maserasi.", "No maceration batches yet.")}</div>`}
+    `;
+  }
+
+  function renderSettingsTab() {
+    const oilsEditor = state.oils.map(o => `
+      <div class="card" style="padding:10px;margin-bottom:8px;background:var(--surface-2)">
+        <div class="row-3">
+          <div class="field">
+            <label>${t("Nama Bibit", "Oil Name")}</label>
+            <input type="text" class="oil-edit-name" data-oil-id="${o.id}" value="${escapeHtml(o.name)}">
+          </div>
+          <div class="field">
+            <label>SG (g/mL)</label>
+            <input type="number" class="oil-edit-sg num" data-oil-id="${o.id}" step="0.01" min="0.5" max="2.5" value="${Number(o.sg).toFixed(2)}">
+          </div>
+          <div class="field">
+            <label>IFRA Cat 4 (%)</label>
+            <input type="number" class="oil-edit-ifra num" data-oil-id="${o.id}" step="0.1" min="0.01" max="100" value="${Number(o.ifraCat4MaxPct).toFixed(1)}">
+          </div>
+        </div>
+        <div style="margin-top:6px;display:flex;justify-content:flex-end">
+          <button type="button" class="btn sm danger" data-action="delete-oil" data-oil-id="${o.id}">${t("Hapus Bibit", "Remove Oil")}</button>
+        </div>
+      </div>
+    `).join("");
+
+    return `
+      <section class="card">
+        <div class="card-title" style="margin-bottom:8px">${t("Kalibrasi Pipet, Pelarut & Tema", "Dropper Calibration, Solvents & Theme")}</div>
+        <div class="row-3" style="margin-bottom:10px">
+          <div class="field">
+            <label>${t("Tetes / mL", "Drops / mL")}</label>
+            <input type="number" id="inpDropsPerMl" class="num" min="5" max="80" value="${state.dropsPerMl}">
+          </div>
+          <div class="field">
+            <label>${t("Rasio Alkohol", "Alcohol Share")}</label>
+            <input type="number" id="inpSplitAlc" class="num" step="0.01" min="0" max="1" value="${state.solventSplit.alcohol}">
+          </div>
+          <div class="field">
+            <label>${t("Rasio Fixative", "Fixative Share")}</label>
+            <input type="number" id="inpSplitFix" class="num" step="0.01" min="0" max="1" value="${state.solventSplit.fixative}">
+          </div>
+        </div>
+
+        <div class="field" style="margin-bottom:10px">
+          <label>${t("Tema Warna", "Color Theme")}</label>
+          <select id="selTheme">
+            ${Object.entries(THEMES).map(([k, v]) => `
+              <option value="${k}" ${state.themeId === k ? "selected" : ""}>${escapeHtml(state.lang === "en" ? v.nameEn : v.nameId)}</option>
+            `).join("")}
+            <option value="custom" ${state.themeId === "custom" ? "selected" : ""}>${t("Kustom (Color Picker)", "Custom (Color Picker)")}</option>
+          </select>
+        </div>
+
+        <div class="row-3" style="margin-bottom:10px">
+          <div class="field">
+            <label>Accent</label>
+            <input type="color" id="colAccent" value="${state.customTheme.accent}">
+          </div>
+          <div class="field">
+            <label>Background</label>
+            <input type="color" id="colBg" value="${state.customTheme.bg}">
+          </div>
+          <div class="field">
+            <label>Surface</label>
+            <input type="color" id="colSurface" value="${state.customTheme.surface}">
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" class="btn primary" data-action="save-calibration">${t("Terapkan Kalibrasi", "Apply Calibration")}</button>
+          <button type="button" class="btn danger" data-action="reset-all">${t("Reset Pabrik", "Factory Reset")}</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-title" style="margin-bottom:8px">${t("Tambah Bibit Baru", "Add New Fragrance Oil")}</div>
+        <div class="row-3" style="margin-bottom:8px">
+          <div class="field">
+            <label>${t("Nama", "Name")}</label>
+            <input type="text" id="inpAddOilName" placeholder="Ambergris">
+          </div>
+          <div class="field">
+            <label>SG (g/mL)</label>
+            <input type="number" id="inpAddOilSg" class="num" step="0.01" value="0.93">
+          </div>
+          <div class="field">
+            <label>IFRA Cat 4 (%)</label>
+            <input type="number" id="inpAddOilIfra" class="num" step="0.1" value="15.0">
+          </div>
+        </div>
+        <button type="button" class="btn" style="margin-bottom:10px" data-action="add-oil">+ ${t("Tambah ke Daftar Bibit", "Add Oil")}</button>
+        ${oilsEditor}
+      </section>
+
+      <section class="card">
+        <div class="card-title">${t("Hak Cipta & Lisensi", "Copyright & Ownership")}</div>
+        <p class="muted" style="font-size:12px;margin:6px 0 0">
+          VencerLab — DIY Fragrance & Batch Studio. Hak Cipta © 2026 Vincent. Seluruh hak cipta dilindungi.
+        </p>
+      </section>
+    `;
+  }
+
+  function render() {
+    applyTheme();
+    const calc = computeFormula();
+
+    document.getElementById("btnHideMode").classList.toggle("active", state.hideMode);
+    document.getElementById("btnHideMode").textContent = state.hideMode
+      ? t("Mode Penuh", "Full Mode")
+      : t("Mode Hide", "Hide Mode");
+    document.getElementById("btnLang").textContent = state.lang === "id" ? "ID / EN" : "EN / ID";
+    document.getElementById("btnNewFormula").textContent = t("Racik Baru", "New Mix");
+
+    document.getElementById("lblTeleOil").textContent = t("Total Bibit", "Total Oils");
+    document.getElementById("lblTeleSolvent").textContent = t("Pelarut", "Solvent");
+    document.getElementById("lblTeleTotal").textContent = t("Total Batch", "Batch Total");
+    document.getElementById("lblTeleConc").textContent = t("Konsentrasi", "Concentration");
+
+    document.getElementById("navLblMix").textContent = t("Racik", "Mix");
+    document.getElementById("navLblRecipes").textContent = t("Resep", "Recipes");
+    document.getElementById("navLblTracker").textContent = t("Tracker", "Tracker");
+    document.getElementById("navLblSettings").textContent = t("Setelan", "Settings");
+
+    document.querySelectorAll(".nav-btn").forEach(btn => {
+      btn.classList.toggle("active", btn.dataset.tab === state.tab);
+    });
+
+    const main = document.getElementById("appMain");
+    if (state.tab === "recipes") {
+      main.innerHTML = renderRecipesTab(calc);
+    } else if (state.tab === "tracker") {
+      main.innerHTML = renderTrackerTab();
+    } else if (state.tab === "settings") {
+      main.innerHTML = renderSettingsTab();
+    } else {
+      main.innerHTML = renderMixTab(calc);
+    }
+
+    updateTopTelemetryAndIfra(false);
+  }
+
+  function capOilToIfra(oilId) {
+    const calc = computeFormula();
+    const item = calc.auditedOils.find(x => x.oil.id === oilId);
+    if (!item) return;
+    item.oil.ml = Math.max(0, round4(item.maxAllowedMl));
+    saveState();
+    render();
+    showToast(`${item.oil.name} ${t("disesuaikan ke batas IFRA", "capped to IFRA limit")} (${item.maxPct.toFixed(2)}%)`);
+  }
+
+  function capAllToIfra() {
+    const calc = computeFormula();
+    let changed = 0;
+    calc.auditedOils.forEach(item => {
+      if (item.isOver) {
+        item.oil.ml = Math.max(0, round4(item.maxAllowedMl));
+        changed++;
+      }
+    });
+    saveState();
+    render();
+    showToast(`${changed} ${t("bibit disesuaikan ke batas IFRA", "oils capped to IFRA limit")}`);
+  }
+
+  function snapshotOilMl() {
+    const map = {};
+    state.oils.forEach(o => {
+      map[o.id] = round4(o.ml);
+    });
+    return map;
+  }
+
+  function applyOilMlMap(map) {
+    state.oils.forEach(o => {
+      if (map && Object.prototype.hasOwnProperty.call(map, o.id)) {
+        o.ml = Math.max(0, round4(map[o.id]));
+      } else {
+        o.ml = 0;
+      }
+    });
+  }
+
+  function saveRecipeFromMix() {
+    const nameInput = document.getElementById("inpNewRecipeName");
+    const noteInput = document.getElementById("inpNewRecipeNote");
+    const name = (nameInput && nameInput.value.trim())
+      ? nameInput.value.trim()
+      : `${t("Racikan", "Formula")} ${state.bottleMl}mL #${state.recipes.length + 1}`;
+    const notes = noteInput ? noteInput.value.trim() : "";
+
+    const rec = {
+      id: "rec_" + Date.now(),
+      name,
+      bottleMl: state.bottleMl,
+      ifraCat: state.ifraCat,
+      basis: state.basis,
+      notes,
+      oilMl: snapshotOilMl()
+    };
+    state.recipes.unshift(rec);
+    state.activeRecipeId = rec.id;
+    saveState();
+    showToast(t("Resep disimpan: ", "Recipe saved: ") + name);
+    render();
+  }
+
+  function createBatchFromMix(overrideName, overrideDays, overrideMap, overrideBottleMl, overrideRecipeId) {
+    const calc = computeFormula();
+    const nameInp = document.getElementById("inpNewBatchName");
+    const daysInp = document.getElementById("inpNewBatchDays");
+
+    const name = overrideName
+      || (nameInp && nameInp.value.trim())
+      || `Batch #${state.batches.length + 1} (${overrideBottleMl || state.bottleMl}mL)`;
+    const days = Math.max(1, Number(overrideDays || (daysInp && daysInp.value) || 14));
+
+    const batch = {
+      id: "batch_" + Date.now(),
+      name,
+      recipeId: overrideRecipeId || state.activeRecipeId || null,
+      createdDate: todayIso(),
+      macerationDays: days,
+      status: "macerating",
+      volumeMl: overrideBottleMl || state.bottleMl,
+      totalGram: round2(calc.totalGram),
+      concPct: calc.concPct,
+      ifraCat: state.ifraCat,
+      ifraSafe: calc.violations.length === 0,
+      oilMl: overrideMap ? { ...overrideMap } : snapshotOilMl(),
+      logs: [{ date: todayIso(), note: t("Batch dimulai di VencerLab.", "Batch started in VencerLab.") }]
+    };
+
+    state.batches.unshift(batch);
+    state.activeBatchId = batch.id;
+    saveState();
+    showToast(t("Batch ditambahkan ke Tracker: ", "Batch added to Tracker: ") + name);
+    state.tab = "tracker";
+    render();
+  }
+
+  function copyFormulaText() {
+    const calc = computeFormula();
+    const lines = [
+      `VencerLab — ${t("Formula Parfum", "Perfume Formula")}`,
+      `${t("Target", "Target")}: ${calc.bottleMl} mL | ${t("Konsentrasi", "Conc.")}: ${calc.concPct.toFixed(1)}% (${calc.basis.toUpperCase()})`,
+      `${t("Total Bibit", "Total Oils")}: ${fmtGram(calc.oilTotalGram)} (${fmtMl(calc.oilTotalMl)})`,
+      `${t("Total Pelarut", "Total Solvent")}: ${fmtGram(calc.solventTotalGram)} (${fmtMl(calc.solventTotalMl)})`,
+      `${t("Total Akhir", "Final Total")}: ${fmtGram(calc.totalGram)} (${fmtMl(calc.totalMl)})`,
+      "---"
+    ];
+    calc.auditedOils.filter(x => x.ml > 0).forEach(x => {
+      lines.push(`• ${x.oil.name}: ${fmtGram(x.gram)} | ${fmtMl(x.ml)} | ${x.drops} tts (${x.actualPct.toFixed(2)}% IFRA ${x.maxPct.toFixed(2)}%)`);
+    });
+    calc.solventParts.filter(p => p.gram > 0).forEach(p => {
+      lines.push(`• ${p.name}: ${fmtGram(p.gram)} (${fmtMl(p.ml)})`);
+    });
+    lines.push("© 2026 Vincent — VencerLab Studio");
+
+    const text = lines.join("\n");
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => {
+        showToast(t("Formula disalin ke clipboard", "Formula copied to clipboard"));
+      }).catch(() => {
+        showToast(t("Siap disalin", "Ready to copy"));
+      });
+    } else {
+      showToast(t("Formula siap disalin", "Formula ready"));
+    }
+  }
+
+  function stopHoldTimers() {
+    clearTimeout(holdTimer);
+    clearInterval(holdInterval);
+    holdTimer = null;
+    holdInterval = null;
+  }
+
+  // Delegated click handler
+  document.addEventListener("click", function(e) {
+    const navBtn = e.target.closest(".nav-btn[data-tab]");
+    if (navBtn) {
+      state.tab = navBtn.dataset.tab;
+      saveState();
+      render();
+      return;
+    }
+
+    const actionEl = e.target.closest("[data-action]");
+    if (!actionEl) return;
+    const action = actionEl.dataset.action;
+
+    if (action === "toggle-hide-mode") {
+      state.hideMode = !state.hideMode;
+      saveState();
+      render();
+      return;
+    }
+
+    if (action === "toggle-lang") {
+      state.lang = state.lang === "id" ? "en" : "id";
+      saveState();
+      render();
+      return;
+    }
+
+    if (action === "new-formula") {
+      state.oils.forEach(o => { o.ml = 0; });
+      state.activeRecipeId = null;
+      state.activeBatchId = null;
+      saveState();
+      render();
+      showToast(t("Meja racik direset ke 0.00 g", "Mixing bench reset to 0.00 g"));
+      return;
+    }
+
+    if (action === "jump-tab") {
+      const target = actionEl.dataset.targetTab;
+      if (target) {
+        state.tab = target;
+        saveState();
+        render();
+      }
+      return;
+    }
+
+    if (action === "toggle-hide-zero") {
+      state.hideZeroOils = !state.hideZeroOils;
+      saveState();
+      render();
+      return;
+    }
+
+    if (action === "toggle-scale-table") {
+      state.showScaleTable = !state.showScaleTable;
+      saveState();
+      render();
+      return;
+    }
+
+    if (action === "set-unit") {
+      const u = actionEl.dataset.unit;
+      if (["gram", "ml", "drops"].includes(u)) {
+        state.unitMode = u;
+        saveState();
+        render();
+      }
+      return;
+    }
+
+    if (action === "cap-one-ifra") {
+      capOilToIfra(actionEl.dataset.oilId);
+      return;
+    }
+
+    if (action === "cap-all-ifra") {
+      capAllToIfra();
+      return;
+    }
+
+    if (action === "save-recipe-from-mix") {
+      saveRecipeFromMix();
+      return;
+    }
+
+    if (action === "create-batch-from-mix") {
+      createBatchFromMix();
+      return;
+    }
+
+    if (action === "copy-formula") {
+      copyFormulaText();
+      return;
+    }
+
+    if (action === "load-recipe") {
+      const rec = state.recipes.find(r => r.id === actionEl.dataset.recipeId);
+      if (rec) {
+        state.bottleMl = Math.max(1, Number(rec.bottleMl) || 30);
+        if (IFRA_CATEGORIES[rec.ifraCat]) state.ifraCat = rec.ifraCat;
+        if (rec.basis === "weight" || rec.basis === "volume") state.basis = rec.basis;
+        applyOilMlMap(rec.oilMl);
+        state.activeRecipeId = rec.id;
+        state.tab = "mix";
+        saveState();
+        render();
+        showToast(t("Dimuat: ", "Loaded: ") + rec.name);
+      }
+      return;
+    }
+
+    if (action === "batch-from-recipe") {
+      const rec = state.recipes.find(r => r.id === actionEl.dataset.recipeId);
+      if (rec) {
+        createBatchFromMix(rec.name + " Batch", 14, rec.oilMl, rec.bottleMl, rec.id);
+      }
+      return;
+    }
+
+    if (action === "delete-recipe") {
+      const id = actionEl.dataset.recipeId;
+      state.recipes = state.recipes.filter(r => r.id !== id);
+      if (state.activeRecipeId === id) state.activeRecipeId = null;
+      saveState();
+      render();
+      return;
+    }
+
+    if (action === "load-batch") {
+      const b = state.batches.find(x => x.id === actionEl.dataset.batchId);
+      if (b) {
+        state.bottleMl = Math.max(1, Number(b.volumeMl) || 30);
+        if (IFRA_CATEGORIES[b.ifraCat]) state.ifraCat = b.ifraCat;
+        applyOilMlMap(b.oilMl);
+        state.activeBatchId = b.id;
+        state.tab = "mix";
+        saveState();
+        render();
+        showToast(t("Batch dimuat ke Racik: ", "Batch loaded to Mix: ") + b.name);
+      }
+      return;
+    }
+
+    if (action === "toggle-batch-ready") {
+      const b = state.batches.find(x => x.id === actionEl.dataset.batchId);
+      if (b) {
+        b.status = b.status === "ready" ? "macerating" : "ready";
+        saveState();
+        render();
+      }
+      return;
+    }
+
+    if (action === "delete-batch") {
+      const id = actionEl.dataset.batchId;
+      state.batches = state.batches.filter(x => x.id !== id);
+      if (state.activeBatchId === id) state.activeBatchId = null;
+      saveState();
+      render();
+      return;
+    }
+
+    if (action === "save-calibration") {
+      const dpmEl = document.getElementById("inpDropsPerMl");
+      const alcEl = document.getElementById("inpSplitAlc");
+      const fixEl = document.getElementById("inpSplitFix");
+      const thmEl = document.getElementById("selTheme");
+      const accEl = document.getElementById("colAccent");
+      const bgEl = document.getElementById("colBg");
+      const surEl = document.getElementById("colSurface");
+
+      if (dpmEl) state.dropsPerMl = Math.max(5, Math.min(80, Number(dpmEl.value) || 20));
+      const alc = alcEl ? Math.max(0, Number(alcEl.value) || 0) : state.solventSplit.alcohol;
+      const fix = fixEl ? Math.max(0, Number(fixEl.value) || 0) : state.solventSplit.fixative;
+      const wat = Math.max(0, round4(1 - Math.min(1, alc + fix)));
+      state.solventSplit = { alcohol: alc, fixative: fix, water: wat };
+
+      if (thmEl && thmEl.value) state.themeId = thmEl.value;
+      if (accEl) state.customTheme.accent = accEl.value;
+      if (bgEl) state.customTheme.bg = bgEl.value;
+      if (surEl) state.customTheme.surface = surEl.value;
+
+      // Apply edited oils
+      document.querySelectorAll(".oil-edit-name").forEach(inp => {
+        const oid = inp.dataset.oilId;
+        const oil = state.oils.find(o => o.id === oid);
+        if (oil && inp.value.trim()) oil.name = inp.value.trim();
+      });
+      document.querySelectorAll(".oil-edit-sg").forEach(inp => {
+        const oid = inp.dataset.oilId;
+        const oil = state.oils.find(o => o.id === oid);
+        if (oil) oil.sg = Math.max(0.5, Math.min(2.5, Number(inp.value) || oil.sg));
+      });
+      document.querySelectorAll(".oil-edit-ifra").forEach(inp => {
+        const oid = inp.dataset.oilId;
+        const oil = state.oils.find(o => o.id === oid);
+        if (oil) oil.ifraCat4MaxPct = Math.max(0.01, Math.min(100, Number(inp.value) || oil.ifraCat4MaxPct));
+      });
+
+      saveState();
+      render();
+      showToast(t("Kalibrasi & setelan disimpan", "Calibration & settings saved"));
+      return;
+    }
+
+    if (action === "add-oil") {
+      const nEl = document.getElementById("inpAddOilName");
+      const sEl = document.getElementById("inpAddOilSg");
+      const iEl = document.getElementById("inpAddOilIfra");
+      const name = nEl ? nEl.value.trim() : "";
+      if (!name) {
+        showToast(t("Masukkan nama bibit terlebih dahulu", "Enter oil name first"));
+        return;
+      }
+      const id = "oil_" + Date.now();
+      state.oils.push({
+        id,
+        name,
+        note: "Base",
+        sg: Math.max(0.5, Math.min(2.5, Number(sEl && sEl.value) || 0.93)),
+        ifraCat4MaxPct: Math.max(0.01, Math.min(100, Number(iEl && iEl.value) || 15.0)),
+        ml: 0
+      });
+      saveState();
+      render();
+      showToast(t("Bibit ditambahkan: ", "Oil added: ") + name);
+      return;
+    }
+
+    if (action === "delete-oil") {
+      const id = actionEl.dataset.oilId;
+      state.oils = state.oils.filter(o => o.id !== id);
+      saveState();
+      render();
+      return;
+    }
+
+    if (action === "reset-all") {
+      localStorage.removeItem(STORAGE_KEY);
+      state = createDefaultState();
+      saveState();
+      render();
+      showToast(t("Seluruh data direset ke awal", "All data reset to default"));
+    }
+  });
+
+  // Change handler for selects & numeric inputs
+  document.addEventListener("change", function(e) {
+    const target = e.target;
+    if (target.id === "inpBottleMl") {
+      state.bottleMl = Math.max(1, Math.min(5000, Number(target.value) || 30));
+      saveState();
+      render();
+      return;
+    }
+    if (target.id === "selBasis") {
+      state.basis = target.value === "weight" ? "weight" : "volume";
+      saveState();
+      render();
+      return;
+    }
+    if (target.id === "selIfraCat") {
+      if (IFRA_CATEGORIES[target.value]) {
+        state.ifraCat = target.value;
+        saveState();
+        render();
+      }
+      return;
+    }
+    if (target.classList.contains("step-input")) {
+      const oid = target.dataset.oilId;
+      setOilFromUnitInput(oid, target.value, state.unitMode, state.dropsPerMl);
+      saveState();
+      updateOilCardInPlace(oid);
+      updateTopTelemetryAndIfra(true);
+    }
+  });
+
+  // Press-and-hold accelerated stepper
+  document.addEventListener("pointerdown", function(e) {
+    const btn = e.target.closest(".step-btn[data-hold-dir]");
+    if (!btn) return;
+    stopHoldTimers();
+    const dir = Number(btn.dataset.holdDir) || 1;
+    const oilId = btn.dataset.oilId;
+    let holdLevel = 0;
+    const startTime = Date.now();
+
+    stepOil(oilId, dir, 0);
+
+    holdTimer = setTimeout(() => {
+      holdInterval = setInterval(() => {
+        const elapsed = Date.now() - startTime;
+        if (elapsed > 2400) holdLevel = 3;
+        else if (elapsed > 1300) holdLevel = 2;
+        else if (elapsed > 550) holdLevel = 1;
+        stepOil(oilId, dir, holdLevel);
+      }, 110);
+    }, 360);
+  });
+
+  window.addEventListener("pointerup", stopHoldTimers);
+  window.addEventListener("pointercancel", stopHoldTimers);
+  window.addEventListener("blur", stopHoldTimers);
+
+  // Register Service Worker for offline APK/PWA support
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function() {
+      navigator.serviceWorker.register("./sw.js").catch(function() {});
+    });
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>
