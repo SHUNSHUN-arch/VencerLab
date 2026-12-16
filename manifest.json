@@ -1,22 +1,25 @@
 {
-  "name": "VencerLab — DIY Fragrance & Batch Studio",
+  "name": "VencerLab \u2014 DIY Fragrance & Batch Studio",
   "short_name": "VencerLab",
-  "description": "Kalkulator formulasi parfum DIY, kalibrasi 0.01g, audit IFRA, dan tracker maserasi terhubung. Hak Cipta © 2026 Vincent.",
+  "description": "Precision fragrance oil formulation calculator, IFRA 51 compliance, and batch maceration studio.",
   "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#0e0c0a",
-  "theme_color": "#e5a93c",
+  "background_color": "#0b0e14",
+  "theme_color": "#0b0e14",
   "icons": [
-  {
-    "src": "vencerlab-icons/icon-192.png",
-    "sizes": "192x192",
-    "type": "image/png"
-  },
-  {
-    "src": "vencerlab-icons/icon-512.png",
-    "sizes": "512x512",
-    "type": "image/png"
-  }
-]
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
 }
