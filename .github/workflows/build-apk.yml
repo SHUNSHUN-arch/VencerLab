@@ -35,6 +35,24 @@ jobs:
           npx cap init VencerLab com.shunshun.vencerlab --web-dir=www
           npx cap add android
 
+      - name: Pasang ikon aplikasi
+        run: |
+          SRC="$(find "$GITHUB_WORKSPACE" -name icon-512.png | head -n 1)"
+          test -n "$SRC" || { echo "icon-512.png tidak ditemukan"; exit 1; }
+          RES=/tmp/app/android/app/src/main/res
+          # format: kepadatan:ukuran_ikon:ukuran_kanvas:ukuran_logo
+          for item in mdpi:48:108:72 hdpi:72:162:108 xhdpi:96:216:144 xxhdpi:144:324:216 xxxhdpi:192:432:288; do
+            IFS=: read -r d legacy canvas logo <<< "$item"
+            convert "$SRC" -resize ${legacy}x${legacy} "$RES/mipmap-$d/ic_launcher.png"
+            convert "$SRC" -resize ${legacy}x${legacy} "$RES/mipmap-$d/ic_launcher_round.png"
+            convert "$SRC" -resize ${logo}x${logo} -background none -gravity center -extent ${canvas}x${canvas} "$RES/mipmap-$d/ic_launcher_foreground.png"
+          done
+          # warna latar ikon mengikuti warna pojok logo (jika tidak transparan)
+          HEX="$(convert "$SRC" -alpha on -depth 8 -format '%[hex:p{0,0}]' info:)"
+          if [ ${#HEX} -eq 6 ] || [ "${HEX:6:2}" = "FF" ]; then
+            sed -i "s/#[0-9A-Fa-f]\{6,8\}/#${HEX:0:6}/" "$RES/values/ic_launcher_background.xml"
+          fi
+
       - name: Build APK
         working-directory: /tmp/app/android
         run: ./gradlew assembleDebug
