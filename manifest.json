@@ -23,4 +23,23 @@
       "purpose": "any maskable"
     }
   ]
+  "screenshot" :[
+    {
+      "src": "./screenshot-mobile1.png",
+      "sizes": "1080x1920",
+      "type": "image/png",
+      "form_factor": "narrow"
+    }
+    {
+      "src": "./screenshot-mobile2.png",
+      "sizes": "1080x1920",
+      "type": "image/png",
+      "form_factor": "narrow"
+    }
+    {
+      "src": "./screenshot-mobile3.png",
+      "sizes": "1080x1920",
+      "type": "image/png",
+      "form_factor": "narrow"
+    }
 }
