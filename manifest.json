@@ -1,11 +1,12 @@
 {
+  "id" : "VLab", 
   "name": "VencerLab \u2014 DIY Fragrance & Batch Studio",
   "short_name": "VencerLab",
   "description": "Precision fragrance oil formulation calculator, IFRA 51 compliance, and batch maceration studio.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "orientation": "portrait",
+  "orientation": "any",
   "background_color": "#0b0e14",
   "theme_color": "#0b0e14",
   "icons": [
