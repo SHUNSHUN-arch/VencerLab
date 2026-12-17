@@ -5,7 +5,7 @@
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "orientation": "any",
+  "orientation": "portrait",
   "background_color": "#0b0e14",
   "theme_color": "#0b0e14",
   "icons": [
@@ -42,9 +42,10 @@
       "form_factor": "narrow"
     } 
   ]
-  "id": "VLab",
   "categories": [
     "education",
     "utilities"
   ] 
+  "id": "VLab", 
+  "lang": "En", 
 }
