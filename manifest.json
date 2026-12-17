@@ -1,4 +1,5 @@
 { 
+  "id": "/VLab/",
   "name": "VencerLab \u2014 DIY Fragrance & Batch Studio",
   "short_name": "VencerLab",
   "description": "Precision fragrance oil formulation calculator, IFRA 51 compliance, and batch maceration studio.",
@@ -8,6 +9,7 @@
   "orientation": "portrait",
   "background_color": "#0b0e14",
   "theme_color": "#0b0e14",
+  "lang": "en",
   "icons": [
     {
       "src": "./icon-192.png",
@@ -21,31 +23,29 @@
       "type": "image/png",
       "purpose": "any maskable"
     }
-  ]
+  ],
   "screenshot" :[
     {
       "src": "./screenshot-mobile1.png",
       "sizes": "1080x1920",
       "type": "image/png",
       "form_factor": "narrow"
-    }
+    },
     {
       "src": "./screenshot-mobile2.png",
       "sizes": "1080x1920",
       "type": "image/png",
       "form_factor": "narrow"
-    }
+    },
     {
       "src": "./screenshot-mobile3.png",
       "sizes": "1080x1920",
       "type": "image/png",
       "form_factor": "narrow"
-    } 
-  ]
+    }
+  ],
   "categories": [
     "education",
     "utilities"
   ] 
-  "id": "VLab", 
-  "lang": "En", 
 }
