@@ -1,0 +1,8 @@
+{
+  "appId": "com.vencerlab.app",
+  "appName": "VencerLab",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}

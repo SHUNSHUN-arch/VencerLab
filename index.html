@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>VencerLab — DIY Fragrance & Batch Studio</title>
   <style>
     :root {
@@ -764,6 +764,21 @@
       max-width: 92vw;
       text-align: center;
     }
+
+    /* Safe-area (notch / gesture bar) */
+    body { padding-bottom: env(safe-area-inset-bottom, 0px); }
+    .sticky-top { padding-top: env(safe-area-inset-top, 0px); }
+    .bottom-nav { padding-bottom: calc(6px + env(safe-area-inset-bottom, 0px)); }
+    .note-box {
+      background: var(--bg-surface-alt);
+      border: 1px dashed var(--border-color);
+      border-radius: var(--radius-sm);
+      padding: 8px;
+      font-size: 11px;
+      line-height: 1.5;
+      color: var(--text-muted);
+    }
+    textarea.input-field { min-height: 90px; font-size: 12px; resize: vertical; }
   </style>
   <meta name="theme-color" content="#0b0e14" />
   <link rel="manifest" href="./manifest.json" />
@@ -871,10 +886,16 @@
           </div>
           <select id="ifraCategorySelect" class="input-field" style="font-size:12px;">
             <option value="cat4">Cat 4 — Fine Fragrance / Extrait / EDP (1.00x)</option>
-            <option value="cat5a">Cat 5A — Body Lotion / Leave-on Mist (0.45x)</option>
-            <option value="cat2">Cat 2 — Deodorant / Body Spray (0.20x)</option>
-            <option value="cat10a">Cat 10A — Reed Diffuser / Room Spray (0.60x)</option>
+            <option value="cat5a">Cat 5A — Body Lotion / Leave-on Mist (estimasi 0.45x)</option>
+            <option value="cat2">Cat 2 — Deodorant / Body Spray (estimasi 0.20x)</option>
+            <option value="cat10a">Cat 10A — Reed Diffuser / Room Spray (estimasi 0.60x)</option>
           </select>
+          <div class="note-box" style="margin-top:6px;">
+            ⚠️ Pengecekan ini hanya <strong>alat bantu</strong>, bukan sertifikasi IFRA. Batas tiap bibit adalah angka yang kamu isi
+            (ambil dari SDS / sertifikat IFRA pemasok). Untuk Cat selain 4, isi batas khusus per kategori di tab Setelan;
+            bila kosong dipakai perkiraan pengali. Volume akhir dihitung dengan asumsi volume bisa dijumlahkan
+            (campuran alkohol + air sedikit menyusut).
+          </div>
         </div>
 
         <div class="grid-2" style="margin-bottom:8px;">
@@ -1152,6 +1173,28 @@
       </div>
     </section>
 
+    <!-- Backup & Restore -->
+    <section class="card">
+      <div class="card-header">
+        <span class="card-title">💾 Cadangan Data (Backup)</span>
+      </div>
+      <div class="note-box" style="margin-bottom:8px;">
+        Semua resep, bibit, dan tracker tersimpan di perangkat ini saja. Data bisa hilang bila cache/aplikasi dihapus,
+        jadi simpan cadangan secara berkala.
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
+        <button type="button" data-action="backup-copy" class="btn-secondary" style="flex:1;">📋 Salin Backup</button>
+        <button type="button" data-action="backup-download" class="btn-secondary" style="flex:1;">⬇️ Simpan / Bagikan File</button>
+      </div>
+      <label class="field-label">Pulihkan dari backup</label>
+      <textarea id="backupPasteArea" class="input-field mono" placeholder="Tempel isi backup (JSON) di sini…"></textarea>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;">
+        <button type="button" data-action="backup-import-paste" class="btn-primary" style="flex:1;">Pulihkan dari Teks</button>
+        <button type="button" data-action="backup-import-file" class="btn-secondary" style="flex:1;">📂 Pilih File</button>
+      </div>
+      <input type="file" id="backupFileInput" accept="application/json,.json" class="hidden" />
+    </section>
+
     <!-- Safe Reset -->
     <section class="card">
       <button type="button" data-action="factory-reset" class="btn-danger" style="width:100%;">
@@ -1170,7 +1213,11 @@
         <button type="button" data-action="close-ifra-catalog" class="chip-btn">✕ Tutup</button>
       </div>
       <div class="muted" style="font-size:11px;margin-bottom:10px;">
-        Ketuk <strong>+ Tambah</strong> untuk memasukkan bahan ke meja racik lengkap dengan SG (g/mL) dan batas aman IFRA Cat 4.
+        Ketuk <strong>+ Tambah</strong> untuk memasukkan bahan ke meja racik lengkap dengan SG (g/mL) dan batas IFRA Cat 4.
+      </div>
+      <div class="note-box" style="margin-bottom:10px;">
+        Nilai di katalog ini hanya <strong>referensi awal</strong> dan belum diverifikasi. Cocokkan selalu dengan IFRA Standards Library
+        edisi terbaru atau SDS dari pemasok bahan sebelum dipakai.
       </div>
       <div id="ifraCatalogList" class="oil-list"></div>
     </div>
@@ -1487,7 +1534,15 @@
                 note: ['Top', 'Heart', 'Base'].includes(o.note) ? o.note : 'Base',
                 density: Number(o.density) > 0 ? Number(o.density) : 0.92,
                 ml: roundMl4(o.ml),
-                ifraMaxPct: Number(o.ifraMaxPct) > 0 ? Number(o.ifraMaxPct) : 12.0
+                ifraMaxPct: Number(o.ifraMaxPct) > 0 ? Number(o.ifraMaxPct) : 12.0,
+                dpm: Number(o.dpm) > 0 ? Number(o.dpm) : 0,
+                ifraByCat: (function (b) {
+                  const out = {};
+                  ['cat5a', 'cat2', 'cat10a'].forEach(function (k) {
+                    if (b && Number(b[k]) > 0) out[k] = Number(b[k]);
+                  });
+                  return out;
+                })(o.ifraByCat)
               };
             });
           }
@@ -1552,9 +1607,30 @@
         });
       }
 
+      function findLiveOil(oil) {
+        if (!oil) return null;
+        return state.oils.find(function (x) {
+          return x.id === oil.id;
+        }) || null;
+      }
+
+      // Tetes per mL: pakai nilai khusus bibit bila ada, jika tidak pakai default global.
+      function getOilDpm(oil) {
+        const live = findLiveOil(oil);
+        const own = Number(oil && oil.dpm) > 0 ? Number(oil.dpm) : (live && Number(live.dpm) > 0 ? Number(live.dpm) : 0);
+        return own > 0 ? own : Math.max(1, Number(state.dropsPerMl) || 20);
+      }
+
       function getEffectiveIfraLimitPct(oil) {
         const baseLimit = Number(oil.ifraMaxPct) > 0 ? Number(oil.ifraMaxPct) : 100;
-        const cat = IFRA_CATEGORIES[state.ifraCategory] || IFRA_CATEGORIES.cat4;
+        const catKey = IFRA_CATEGORIES[state.ifraCategory] ? state.ifraCategory : 'cat4';
+        const cat = IFRA_CATEGORIES[catKey];
+        const live = findLiveOil(oil);
+        const byCat = oil.ifraByCat || (live && live.ifraByCat) || null;
+        const override = byCat ? Number(byCat[catKey]) : 0;
+        if (catKey !== 'cat4' && override > 0) {
+          return Math.min(100, Math.round(override * 100) / 100);
+        }
         return Math.min(100, Math.round(baseLimit * cat.mult * 100) / 100);
       }
 
@@ -1595,7 +1671,7 @@
           const ml = roundMl4(o.ml);
           const sg = Number(o.density) || 0.92;
           const grams = roundGram2(ml * sg);
-          const drops = Math.round(ml * dpm);
+          const drops = Math.round(ml * getOilDpm(o));
           totalOilMl = roundMl4(totalOilMl + ml);
           totalOilGrams = roundGram2(totalOilGrams + grams);
           totalDrops += drops;
@@ -1632,7 +1708,7 @@
           const desiredTotalGrams =
             targetConc > 0 && totalOilGrams > 0
               ? totalOilGrams / (targetConc / 100)
-              : targetVol * (0.25 * 0.93 + 0.75 * compositeSolSg);
+              : targetVol * compositeSolSg;
           solventGrams = Math.max(0, roundGram2(desiredTotalGrams - totalOilGrams));
           solventMl = compositeSolSg > 0 ? roundMl4(solventGrams / compositeSolSg) : 0;
         } else {
@@ -1695,6 +1771,7 @@
           aquaGrams: Math.max(0, aquaGrams),
           finalVolumeMl: finalVolumeMl,
           finalTotalGrams: finalTotalGrams,
+          compositeSolSg: compositeSolSg,
           activeConc: activeConc,
           concClass: concClass,
           isOverflow: isOverflow
@@ -1728,7 +1805,7 @@
           .map(function (oil) {
             const ml = roundMl4(oil.ml);
             const sg = Number(oil.density) || 0.92;
-            const drops = Math.round(ml * dpm);
+            const drops = oil.drops;
             const grams = roundGram2(ml * sg);
             const ifra = oil.ifra;
 
@@ -1798,7 +1875,7 @@
         const dpm = Math.max(1, Number(state.dropsPerMl) || 20);
         const ml = roundMl4(oil.ml);
         const sg = Number(oil.density) || 0.92;
-        const drops = Math.round(ml * dpm);
+        const drops = Math.round(ml * getOilDpm(oil));
         const grams = roundGram2(ml * sg);
         const m = computeFormulaMetrics();
         const evalItem = m.oilItems.find(function (x) {
@@ -2137,8 +2214,19 @@
         }
         const targetVol = Math.max(0.1, Number(state.targetVolumeMl) || 10);
         const targetConc = Math.min(100, Math.max(1, Number(state.targetConcentrationPct) || 25));
-        const desiredOilMl = targetVol * (targetConc / 100);
-        const factor = desiredOilMl / m.totalOilMl;
+        let factor;
+        if (state.calcBasis === 'ww') {
+          // Konsentrasi berbasis berat: cari massa bibit M sehingga
+          // M/rhoOil + M(1-w)/(w*rhoSolvent) = volume target.
+          const w = targetConc / 100;
+          const rhoOil = m.totalOilMl > 0 && m.totalOilGrams > 0 ? m.totalOilGrams / m.totalOilMl : 0.92;
+          const rhoSol = m.compositeSolSg > 0 ? m.compositeSolSg : 0.85;
+          const desiredOilGrams = targetVol / (1 / rhoOil + (1 - w) / (w * rhoSol));
+          factor = m.totalOilGrams > 0 ? desiredOilGrams / m.totalOilGrams : 1;
+        } else {
+          const desiredOilMl = targetVol * (targetConc / 100);
+          factor = desiredOilMl / m.totalOilMl;
+        }
 
         state.oils.forEach(function (o) {
           o.ml = roundMl4(o.ml * factor);
@@ -2216,7 +2304,13 @@
           });
 
           const vol = Math.max(0.1, Number(rec.targetVolumeMl) || 10);
-          const denom = rec.calcBasis === 'ww' ? Math.max(0.1, oilG * 1.8) : Math.max(vol, oilMl);
+          const recConc = Number(rec.targetConcentrationPct) || 0;
+          const denom =
+            rec.calcBasis === 'ww'
+              ? oilG > 0 && recConc > 0
+                ? oilG / (recConc / 100)
+                : Math.max(0.1, oilG * 1.8)
+              : Math.max(vol, oilMl);
 
           (rec.oilsSnapshot || []).forEach(function (o) {
             const liveOil = state.oils.find(function (lo) {
@@ -2502,6 +2596,22 @@
                       '<input type="number" step="0.1" class="input-field mono" data-edit-oil-ifra="' + escapeHtml(o.id) + '" value="' + Number(o.ifraMaxPct || 12).toFixed(1) + '" />' +
                     '</div>' +
                   '</div>' +
+                  '<div class="field-label" style="margin-top:8px;">Batas khusus kategori lain (%) — kosong = pakai estimasi</div>' +
+                  '<div class="grid-3">' +
+                    [['cat5a', '5A'], ['cat2', '2'], ['cat10a', '10A']].map(function (c) {
+                      const v = o.ifraByCat && Number(o.ifraByCat[c[0]]) > 0 ? Number(o.ifraByCat[c[0]]) : '';
+                      return (
+                        '<div>' +
+                          '<label class="field-label">Cat ' + c[1] + '</label>' +
+                          '<input type="number" step="0.01" min="0" class="input-field mono" data-edit-oil-ifra-cat="' + escapeHtml(o.id) + '|' + c[0] + '" value="' + v + '" />' +
+                        '</div>'
+                      );
+                    }).join('') +
+                  '</div>' +
+                  '<div style="margin-top:8px;">' +
+                    '<label class="field-label">Tetes per mL bibit ini — kosong = default global (' + (Number(state.dropsPerMl) || 20) + ')</label>' +
+                    '<input type="number" step="1" min="0" class="input-field mono" data-edit-oil-dpm="' + escapeHtml(o.id) + '" value="' + (Number(o.dpm) > 0 ? Number(o.dpm) : '') + '" />' +
+                  '</div>' +
                 '</div>'
               );
             })
@@ -2542,7 +2652,7 @@
           .map(function (o) {
             const ml = roundMl4(o.ml);
             const g = roundGram2(ml * (Number(o.density) || 0.92));
-            const tts = Math.round(ml * dpm);
+            const tts = Math.round(ml * getOilDpm(o));
             totalG = roundGram2(totalG + g);
             const pct = Number(volMl) > 0 ? (ml / Number(volMl)) * 100 : 0;
             const maxPct = getEffectiveIfraLimitPct(o);
@@ -2556,7 +2666,7 @@
         const ifraHeader =
           overWarnings.length > 0
             ? '🚨 *PERINGATAN IFRA (' + (state.ifraCategory || 'cat4').toUpperCase() + ')*:\n' + overWarnings.join('\n') + '\n\n'
-            : '✅ *Status IFRA (' + (state.ifraCategory || 'cat4').toUpperCase() + ')*: Aman / Compliant\n\n';
+            : '✅ *Status (' + (state.ifraCategory || 'cat4').toUpperCase() + ')*: Dalam batas yang diinput (bukan sertifikasi IFRA)\n\n';
 
         return (
           '🧪 *VencerLab Formula*\n' +
@@ -2619,10 +2729,11 @@
           const stepMl = accelStep === 3 ? 1.00 : accelStep === 2 ? 0.25 : 0.05;
           oil.ml = Math.max(0, roundMl4(oil.ml + dir * stepMl));
         } else {
-          const curDrops = Math.round(oil.ml * dpm);
+          const oilDpm = getOilDpm(oil);
+          const curDrops = Math.round(oil.ml * oilDpm);
           const stepDrops = accelStep === 3 ? 10 : accelStep === 2 ? 5 : 1;
           const nextDrops = Math.max(0, curDrops + dir * stepDrops);
-          oil.ml = roundMl4(nextDrops / dpm);
+          oil.ml = roundMl4(nextDrops / oilDpm);
         }
 
         updateSingleOilDOM(oilId);
@@ -2835,7 +2946,9 @@
             note: noteSel ? noteSel.value : 'Base',
             density: Math.max(0.5, Number(sgInp ? sgInp.value : 0.92) || 0.92),
             ml: 0,
-            ifraMaxPct: Math.min(100, Math.max(0.01, Number(ifraInp ? ifraInp.value : 12) || 12))
+            ifraMaxPct: Math.min(100, Math.max(0.01, Number(ifraInp ? ifraInp.value : 12) || 12)),
+            dpm: 0,
+            ifraByCat: {}
           });
           if (nameInp) nameInp.value = '';
           renderOilCards();
@@ -2866,6 +2979,16 @@
           state.theme = actionEl.getAttribute('data-theme') || 'amber';
           applyTheme();
           saveState();
+        } else if (action === 'backup-copy') {
+          copyTextToClipboard(buildBackupJson());
+        } else if (action === 'backup-download') {
+          downloadBackupFile();
+        } else if (action === 'backup-import-paste') {
+          const area = document.getElementById('backupPasteArea');
+          importBackupText(area ? area.value : '');
+        } else if (action === 'backup-import-file') {
+          const fi = document.getElementById('backupFileInput');
+          if (fi) fi.click();
         } else if (action === 'factory-reset') {
           state = getDefaultState();
           alertedOverIds.clear();
@@ -2933,7 +3056,7 @@
           } else if (state.inputUnit === 'ml') {
             oil.ml = roundMl4(rawVal);
           } else {
-            oil.ml = roundMl4(rawVal / dpm);
+            oil.ml = roundMl4(rawVal / getOilDpm(oil));
           }
           updateSingleOilDOM(oilId);
           recalculateAll();
@@ -2969,6 +3092,30 @@
             renderOilCards();
             recalculateAll(true);
           }
+        } else if (target.hasAttribute('data-edit-oil-dpm')) {
+          const oilId = target.getAttribute('data-edit-oil-dpm');
+          const oil = state.oils.find(function (o) {
+            return o.id === oilId;
+          });
+          if (oil) {
+            const v = Number(target.value);
+            oil.dpm = v > 0 ? Math.min(200, v) : 0;
+            renderOilCards();
+            recalculateAll(true);
+          }
+        } else if (target.hasAttribute('data-edit-oil-ifra-cat')) {
+          const parts = String(target.getAttribute('data-edit-oil-ifra-cat')).split('|');
+          const oil = state.oils.find(function (o) {
+            return o.id === parts[0];
+          });
+          if (oil && ['cat5a', 'cat2', 'cat10a'].includes(parts[1])) {
+            if (!oil.ifraByCat) oil.ifraByCat = {};
+            const v = Number(target.value);
+            if (v > 0) oil.ifraByCat[parts[1]] = Math.min(100, v);
+            else delete oil.ifraByCat[parts[1]];
+            renderOilCards();
+            recalculateAll(true);
+          }
         } else if (target.id === 'customAccentColor' || target.id === 'customBgColor') {
           state.theme = 'custom';
           state.customColors.accent = document.getElementById('customAccentColor').value;
@@ -2978,6 +3125,95 @@
         }
       });
 
+      /* ---- Backup & Restore ---- */
+      function buildBackupJson() {
+        return JSON.stringify(
+          { app: 'VencerLab', schema: STORAGE_KEY, exportedAt: new Date().toISOString(), state: state },
+          null,
+          2
+        );
+      }
+
+      function downloadBackupFile() {
+        const text = buildBackupJson();
+        const fileName = 'vencerlab-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+        try {
+          const file = new File([text], fileName, { type: 'application/json' });
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            navigator.share({ files: [file], title: 'VencerLab Backup' }).catch(function () {});
+            return;
+          }
+        } catch (e) {
+          /* fall through to anchor download */
+        }
+        try {
+          const blob = new Blob([text], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = fileName;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(function () {
+            URL.revokeObjectURL(url);
+          }, 2000);
+          showToast('Backup diunduh. Jika tidak muncul, pakai "Salin Backup".');
+        } catch (e) {
+          showToast('Gagal menyimpan file. Gunakan "Salin Backup".');
+        }
+      }
+
+      function importBackupText(text) {
+        let parsed;
+        try {
+          parsed = JSON.parse(String(text || '').trim());
+        } catch (e) {
+          showToast('Backup tidak valid (bukan JSON).');
+          return;
+        }
+        const incoming = parsed && parsed.state ? parsed.state : parsed;
+        if (!incoming || typeof incoming !== 'object' || !Array.isArray(incoming.oils) || incoming.oils.length === 0) {
+          showToast('Backup tidak dikenali: daftar bibit tidak ditemukan.');
+          return;
+        }
+        if (!window.confirm('Timpa semua data VencerLab saat ini dengan backup ini?')) return;
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(incoming));
+        } catch (e) {
+          showToast('Gagal menyimpan data (penyimpanan penuh?).');
+          return;
+        }
+        state = loadState();
+        alertedOverIds.clear();
+        applyTheme();
+        applyTranslations();
+        syncControlsUI();
+        renderOilCards();
+        renderSettingsTab();
+        renderRecipesTab();
+        renderTrackerTab();
+        switchTab(state.activeTab || 'mixer');
+        recalculateAll(true);
+        showToast('Backup berhasil dipulihkan!');
+      }
+
+      document.addEventListener('change', function (e) {
+        const target = e.target;
+        if (!target || target.id !== 'backupFileInput') return;
+        const f = target.files && target.files[0];
+        if (!f) return;
+        const reader = new FileReader();
+        reader.onload = function () {
+          importBackupText(reader.result);
+          target.value = '';
+        };
+        reader.onerror = function () {
+          showToast('Gagal membaca file backup.');
+        };
+        reader.readAsText(f);
+      });
+
       /* Initial Boot */
       applyTheme();
       applyTranslations();
@@ -2985,9 +3221,15 @@
       renderOilCards();
       switchTab(state.activeTab || 'mixer');
       recalculateAll(true);
-      if ('serviceWorker' in navigator) {
+      // Di dalam APK (Capacitor) file sudah dibundel lokal, service worker tidak diperlukan.
+      if ('serviceWorker' in navigator && !window.Capacitor) {
         window.addEventListener('load', function () {
-          navigator.serviceWorker.register('./sw.js').catch(function () {});
+          navigator.serviceWorker
+            .register('./sw.js')
+            .then(function (reg) {
+              if (reg && reg.update) reg.update();
+            })
+            .catch(function () {});
         });
       }
     })();

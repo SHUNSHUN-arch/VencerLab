@@ -1,0 +1,12 @@
+{
+  "name": "vencerlab",
+  "version": "1.0.0",
+  "private": true,
+  "description": "VencerLab — DIY Fragrance & Batch Studio (PWA + APK via Capacitor)",
+  "scripts": {
+    "prepare:www": "node scripts/prepare-www.js",
+    "cap:add": "npx cap add android",
+    "cap:sync": "npm run prepare:www && npx cap sync android",
+    "cap:open": "npx cap open android"
+  }
+}

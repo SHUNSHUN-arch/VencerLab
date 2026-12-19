@@ -1,51 +1,18 @@
-{ 
-  "id": "/VLab/",
-  "name": "VencerLab \u2014 DIY Fragrance & Batch Studio",
+{
+  "id": "./",
+  "name": "VencerLab — DIY Fragrance & Batch Studio",
   "short_name": "VencerLab",
-  "description": "Precision fragrance oil formulation calculator, IFRA 51 compliance, and batch maceration studio.",
+  "description": "Kalkulator formulasi parfum DIY: takaran bibit (gram/mL/tetes), pelarut, referensi batas IFRA, dan tracker maserasi.",
+  "lang": "id",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#0b0e14",
   "theme_color": "#0b0e14",
-  "lang": "en",
+  "categories": ["lifestyle", "productivity"],
   "icons": [
-    {
-      "src": "./icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any maskable"
-    },
-    {
-      "src": "./icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any maskable"
-    }
-  ],
-  "screenshot" :[
-    {
-      "src": "./screenshot-mobile1.png",
-      "sizes": "1080x1920",
-      "type": "image/png",
-      "form_factor": "narrow"
-    },
-    {
-      "src": "./screenshot-mobile2.png",
-      "sizes": "1080x1920",
-      "type": "image/png",
-      "form_factor": "narrow"
-    },
-    {
-      "src": "./screenshot-mobile3.png",
-      "sizes": "1080x1920",
-      "type": "image/png",
-      "form_factor": "narrow"
-    }
-  ],
-  "categories": [
-    "education",
-    "utilities"
-  ] 
+    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
 }
