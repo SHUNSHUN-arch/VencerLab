@@ -779,6 +779,20 @@
       color: var(--text-muted);
     }
     textarea.input-field { min-height: 90px; font-size: 12px; resize: vertical; }
+
+    /* Master Perfumer AI */
+    .ai-sheet { display: flex; flex-direction: column; height: 88vh; max-height: 88vh; overflow: hidden; }
+    .ai-messages { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding: 4px 2px 8px; }
+    .ai-msg { max-width: 94%; padding: 8px 10px; border-radius: var(--radius-md); font-size: 13px; line-height: 1.5; word-break: break-word; }
+    .ai-user { align-self: flex-end; background: var(--accent); color: var(--accent-contrast); }
+    .ai-bot { align-self: flex-start; background: var(--bg-surface-alt); border: 1px solid var(--border-color); }
+    .ai-err { align-self: stretch; background: var(--danger-soft); border: 1px solid var(--danger); font-size: 12px; }
+    .ai-li { padding-left: 14px; text-indent: -14px; margin: 3px 0; }
+    .ai-msg code { font-family: var(--font-mono); font-size: 12px; background: rgba(127,127,127,0.18); padding: 0 4px; border-radius: 4px; }
+    .ai-chips { display: flex; gap: 6px; overflow-x: auto; padding: 6px 0; flex-shrink: 0; }
+    .ai-chips .chip-btn { white-space: nowrap; }
+    .ai-input-row { display: flex; gap: 6px; align-items: flex-end; flex-shrink: 0; }
+    .ai-input-row textarea { flex: 1; min-height: 44px; max-height: 110px; }
   </style>
   <meta name="theme-color" content="#0b0e14" />
   <link rel="manifest" href="./manifest.json" />
@@ -796,7 +810,7 @@
           <div class="brand-logo">V</div>
           <div>
             <div class="brand-title">VencerLab</div>
-            <div class="brand-sub" data-i18n="brandSub">Fragrance &amp; IFRA 51 Studio</div>
+            <div class="brand-sub" data-i18n="brandSub">Fragrance &amp; IFRA Studio</div>
           </div>
         </div>
         <div class="top-actions">
@@ -881,19 +895,15 @@
         <!-- IFRA Category Selector -->
         <div style="margin-bottom:8px;">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
-            <label class="field-label" style="margin-bottom:0;" data-i18n="ifraCategoryLabel">Kategori Produk IFRA (51st Amd)</label>
-            <span id="ifraOverallStatusBadge" class="ifra-badge-safe mono">✓ IFRA SAFE</span>
+            <label class="field-label" style="margin-bottom:0;" data-i18n="ifraCategoryLabel">Kategori Produk IFRA</label>
+            <span id="ifraOverallStatusBadge" class="ifra-badge-safe mono">✓ DALAM BATAS INPUT</span>
           </div>
-          <select id="ifraCategorySelect" class="input-field" style="font-size:12px;">
-            <option value="cat4">Cat 4 — Fine Fragrance / Extrait / EDP (1.00x)</option>
-            <option value="cat5a">Cat 5A — Body Lotion / Leave-on Mist (estimasi 0.45x)</option>
-            <option value="cat2">Cat 2 — Deodorant / Body Spray (estimasi 0.20x)</option>
-            <option value="cat10a">Cat 10A — Reed Diffuser / Room Spray (estimasi 0.60x)</option>
-          </select>
+          <select id="ifraCategorySelect" class="input-field" style="font-size:12px;"></select>
           <div class="note-box" style="margin-top:6px;">
-            ⚠️ Pengecekan ini hanya <strong>alat bantu</strong>, bukan sertifikasi IFRA. Batas tiap bibit adalah angka yang kamu isi
-            (ambil dari SDS / sertifikat IFRA pemasok). Untuk Cat selain 4, isi batas khusus per kategori di tab Setelan;
-            bila kosong dipakai perkiraan pengali. Volume akhir dihitung dengan asumsi volume bisa dijumlahkan
+            ⚠️ Ini <strong>alat bantu</strong>, bukan sertifikasi IFRA. Pengecekan memakai batas yang kamu isi per kategori
+            (ambil dari sertifikat IFRA / SDS pemasok; isi cepat lewat <em>Impor CSV</em> di Setelan). Jika batas kategori
+            terpilih belum diisi, bibit itu <strong>tidak dicek</strong>. Standar IFRA diperbarui berkala (Amandemen ke-52
+            sedang difinalisasi), jadi pakai sertifikat terbaru. Volume akhir dihitung dengan asumsi volume bisa dijumlahkan
             (campuran alkohol + air sedikit menyusut).
           </div>
         </div>
@@ -925,8 +935,12 @@
 
         <div class="grid-2">
           <button type="button" data-action="auto-scale" class="btn-secondary" data-i18n="autoScaleBtn">⚖️ Auto-Scale ke Target</button>
-          <button type="button" data-action="open-ifra-catalog" class="btn-secondary" data-i18n="ifraCatalogBtn">📚 Katalog IFRA 51</button>
+          <button type="button" data-action="open-ifra-catalog" class="btn-secondary" data-i18n="ifraCatalogBtn">📚 Katalog IFRA</button>
         </div>
+
+        <button type="button" data-action="open-ai" class="btn-primary" style="width:100%;margin-top:8px;">
+          🧠 Tanya Master Perfumer (AI)
+        </button>
 
         <div id="overflowWarningBox" class="warning-banner hidden"></div>
       </div>
@@ -1073,7 +1087,7 @@
         </div>
         <div>
           <label class="field-label">Batas IFRA Cat 4 (%)</label>
-          <input type="number" inputmode="decimal" step="0.1" min="0.01" max="100" id="newOilIfraMax" class="input-field mono" value="12.0" />
+          <input type="number" inputmode="decimal" step="0.1" min="0.01" max="100" id="newOilIfraMax" class="input-field mono" value="" placeholder="kosong = belum diisi" />
         </div>
       </div>
       <button type="button" data-action="add-custom-oil" class="btn-primary" style="width:100%;margin-bottom:10px;">
@@ -1173,6 +1187,68 @@
       </div>
     </section>
 
+    <!-- IFRA limits CSV import -->
+    <section class="card">
+      <div class="card-header">
+        <span class="card-title">📥 Impor Batas IFRA (Sertifikat Pemasok)</span>
+      </div>
+      <div class="note-box" style="margin-bottom:8px;">
+        Sertifikat IFRA dari pemasok mencantumkan batas maksimum (%) tiap bibit untuk Kategori 1–12.
+        Salin template, isi kolom batas dari sertifikat, lalu tempel kembali di sini.
+        Nilai bisa angka (mis. <span class="mono">4,54</span>), <span class="mono">not limited</span> (=100),
+        <span class="mono">not approved</span> (=0), atau kosong / <span class="mono">on request</span> (=belum diisi).
+        Bibit dikenali lewat kolom <span class="mono">name</span>; yang belum ada akan ditambahkan.
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
+        <button type="button" data-action="ifra-csv-template" class="btn-secondary" style="flex:1;">📋 Salin Template CSV</button>
+        <button type="button" data-action="ifra-csv-file" class="btn-secondary" style="flex:1;">📂 Dari File</button>
+      </div>
+      <textarea id="ifraCsvArea" class="input-field mono" placeholder="name,note,sg,cat4,cat5a,cat12&#10;Thick Oud,Base,0.96,12,3.5,not limited"></textarea>
+      <button type="button" data-action="ifra-csv-import" class="btn-primary" style="width:100%;margin-top:6px;">Impor Batas IFRA</button>
+      <div id="ifraCsvResult" class="muted" style="font-size:11px;margin-top:6px;"></div>
+      <input type="file" id="ifraCsvFile" accept=".csv,.tsv,.txt,text/csv,text/plain" class="hidden" />
+    </section>
+
+    <!-- Master Perfumer AI settings -->
+    <section class="card">
+      <div class="card-header">
+        <span class="card-title">🧠 Master Perfumer AI</span>
+      </div>
+      <div class="note-box" style="margin-bottom:8px;">
+        Saat dipakai, data formula yang tampil (nama bibit, takaran, pelarut) dikirim ke layanan AI untuk dianalisis.
+        Kunci API dan riwayat chat disimpan terpisah di perangkat ini dan <strong>tidak ikut</strong> dalam backup.
+      </div>
+      <div style="margin-bottom:8px;">
+        <label class="field-label">Cara koneksi</label>
+        <select id="aiMode" class="input-field">
+          <option value="direct">Kunci API sendiri (langsung)</option>
+          <option value="proxy">Proxy / server sendiri (disarankan)</option>
+        </select>
+      </div>
+      <div id="aiDirectGroup" style="margin-bottom:8px;">
+        <label class="field-label">Kunci API Anthropic</label>
+        <input type="password" id="aiKey" class="input-field mono" placeholder="sk-ant-…" autocomplete="off" autocapitalize="off" spellcheck="false" />
+        <div class="muted" style="font-size:11px;margin-top:4px;">
+          Kunci tersimpan di HP ini saja. Jangan memasukkannya ke file kode atau repo, dan jangan membagikan HP/APK yang sudah terisi kunci.
+        </div>
+      </div>
+      <div id="aiProxyGroup" class="hidden" style="margin-bottom:8px;">
+        <label class="field-label">URL Proxy (https://…)</label>
+        <input type="url" id="aiProxyUrl" class="input-field mono" placeholder="https://nama-worker.akunmu.workers.dev" autocapitalize="off" spellcheck="false" />
+        <div class="muted" style="font-size:11px;margin-top:4px;">
+          Kunci disimpan di server proxy, bukan di aplikasi. Contoh Cloudflare Worker ada di folder <span class="mono">ai-proxy/</span>.
+        </div>
+      </div>
+      <div style="margin-bottom:8px;">
+        <label class="field-label">Nama model (kosong = default)</label>
+        <input type="text" id="aiModel" class="input-field mono" placeholder="claude-sonnet-5-5" autocapitalize="off" spellcheck="false" />
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button type="button" data-action="ai-test" class="btn-secondary" style="flex:1;">🔌 Tes Koneksi</button>
+        <button type="button" data-action="ai-clear" class="btn-secondary" style="flex:1;">🗑️ Hapus Riwayat Chat</button>
+      </div>
+    </section>
+
     <!-- Backup & Restore -->
     <section class="card">
       <div class="card-header">
@@ -1209,7 +1285,7 @@
   <div id="ifraCatalogModal" class="modal-backdrop hidden">
     <div class="modal-sheet">
       <div class="card-header">
-        <span class="card-title">📚 Katalog Standar Bahan IFRA 51</span>
+        <span class="card-title">📚 Katalog Standar Bahan IFRA</span>
         <button type="button" data-action="close-ifra-catalog" class="chip-btn">✕ Tutup</button>
       </div>
       <div class="muted" style="font-size:11px;margin-bottom:10px;">
@@ -1220,6 +1296,33 @@
         edisi terbaru atau SDS dari pemasok bahan sebelum dipakai.
       </div>
       <div id="ifraCatalogList" class="oil-list"></div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       MASTER PERFUMER AI CHAT
+       ====================================================================== -->
+  <div id="aiChatModal" class="modal-backdrop hidden">
+    <div class="modal-sheet ai-sheet">
+      <div class="card-header">
+        <span class="card-title">🧠 Master Perfumer</span>
+        <button type="button" data-action="close-ai" class="chip-btn">✕ Tutup</button>
+      </div>
+      <label class="muted" style="font-size:11px;display:flex;align-items:center;gap:6px;margin-bottom:4px;">
+        <input type="checkbox" id="aiIncludeFormula" checked /> Sertakan formula di Meja Racik
+      </label>
+      <div id="aiMessages" class="ai-messages"></div>
+      <div class="ai-chips">
+        <button type="button" class="chip-btn" data-action="ai-chip" data-ai-prompt="Analisis formula saya saat ini: keseimbangan top/heart/base, karakter aroma yang kemungkinan muncul, kekuatan proyeksi dan daya tahan, serta potensi masalah.">🔎 Analisis</button>
+        <button type="button" class="chip-btn" data-action="ai-chip" data-ai-prompt="Sarankan penyesuaian takaran agar formula ini lebih seimbang dan tahan lama. Berikan takaran akhir dalam gram dan sertakan blok json penerapan.">⚖️ Seimbangkan</button>
+        <button type="button" class="chip-btn" data-action="ai-chip" data-ai-prompt="Bibit apa yang bisa ditambahkan (dari daftar tersedia atau bahan umum lain) untuk memperkaya formula ini? Beri alasan dan takaran awal yang kecil.">➕ Ide Bibit</button>
+        <button type="button" class="chip-btn" data-action="ai-chip" data-ai-prompt="Buat rencana maserasi dan pengujian untuk formula ini: lama, penyimpanan, kapan uji cium, kapan chilling dan filter." >⏳ Maserasi</button>
+        <button type="button" class="chip-btn" data-action="ai-chip" data-ai-fill="Aroma formula ini terasa ... (tulis masalahmu: terlalu tajam / kurang awet / terlalu manis / dll). Apa solusinya?">🛠️ Troubleshoot</button>
+      </div>
+      <div class="ai-input-row">
+        <textarea id="aiInput" class="input-field" rows="2" placeholder="Tanya apa saja soal racikanmu…"></textarea>
+        <button type="button" id="aiSendBtn" data-action="ai-send" class="btn-primary">Kirim</button>
+      </div>
     </div>
   </div>
 
@@ -1270,7 +1373,7 @@
 
       const IFRA_CATALOG = [
         { name: 'Bergamot FCF', note: 'Top', density: 0.88, ifraMaxPct: 2.0, info: 'Citrus bergaptene-free, batas fototoksisitas IFRA' },
-        { name: 'Oakmoss Low-Atranol', note: 'Base', density: 0.98, ifraMaxPct: 0.1, info: 'Restriksi ketat IFRA Amendment 51 (0.1%)' },
+        { name: 'Oakmoss Low-Atranol', note: 'Base', density: 0.98, ifraMaxPct: 0.1, info: 'Restriksi ketat IFRA (0.1%)' },
         { name: 'Cinnamal (Cinnamon)', note: 'Heart', density: 1.05, ifraMaxPct: 0.25, info: 'Sensitizer kuat, wajib dibatasi ketat' },
         { name: 'Eugenol (Clove)', note: 'Heart', density: 1.06, ifraMaxPct: 2.5, info: 'Rempah cengkeh hangat, Cat 4 max 2.5%' },
         { name: 'Coumarin (Tonka)', note: 'Base', density: 0.94, ifraMaxPct: 1.5, info: 'Aroma tonka bean / hay manis' },
@@ -1345,11 +1448,27 @@
         }
       ];
 
+      // Kategori produk IFRA (12 kategori + sub-kategori), sesuai tabel pada sertifikat IFRA pemasok.
+      // Batas per bibit TIDAK diperkirakan: diisi dari sertifikat IFRA pemasok / IFRA Standards Library.
       const IFRA_CATEGORIES = {
-        cat4: { label: 'Cat 4 — Fine Fragrance', mult: 1.0 },
-        cat5a: { label: 'Cat 5A — Body Mist / Lotion', mult: 0.45 },
-        cat2: { label: 'Cat 2 — Deodorant / Spray', mult: 0.2 },
-        cat10a: { label: 'Cat 10A — Room / Diffuser', mult: 0.6 }
+        cat1: { short: '1', label: 'Cat 1 — Produk bibir, mainan anak' },
+        cat2: { short: '2', label: 'Cat 2 — Deodoran / antiperspirant (ketiak)' },
+        cat3: { short: '3', label: 'Cat 3 — Wajah & mata: makeup, masker, pembersih makeup' },
+        cat4: { short: '4', label: 'Cat 4 — Fine fragrance (parfum, EDT/EDP, semprot beralkohol)' },
+        cat5a: { short: '5A', label: 'Cat 5A — Krim, losion, minyak tubuh' },
+        cat5b: { short: '5B', label: 'Cat 5B — Pelembap & toner wajah' },
+        cat5c: { short: '5C', label: 'Cat 5C — Krim tangan, hand sanitizer, perawatan kuku' },
+        cat5d: { short: '5D', label: 'Cat 5D — Produk bayi (krim, minyak, bedak)' },
+        cat6: { short: '6', label: 'Cat 6 — Produk mulut (obat kumur, pasta gigi)' },
+        cat7a: { short: '7A', label: 'Cat 7A — Produk rambut bilas (rinse-off)' },
+        cat7b: { short: '7B', label: 'Cat 7B — Produk rambut leave-on (hairspray, styling)' },
+        cat8: { short: '8', label: 'Cat 8 — Area intim (tampon, tisu basah toilet)' },
+        cat9: { short: '9', label: 'Cat 9 — Produk bilas: sabun, sampo, kondisioner, cukur' },
+        cat10a: { short: '10A', label: 'Cat 10A — Rumah tangga non-aerosol (minyak reed diffuser, pelembut, sabun cuci piring)' },
+        cat10b: { short: '10B', label: 'Cat 10B — Rumah tangga aerosol/semprot (room spray, insektisida)' },
+        cat11a: { short: '11A', label: 'Cat 11A — Kontak kulit minimal: popok, pembalut, tisu toilet kering' },
+        cat11b: { short: '11B', label: 'Cat 11B — Kontak kulit minimal: kaus kaki, tisu wajah, serbet' },
+        cat12: { short: '12', label: 'Cat 12 — Tanpa kontak kulit: lilin, pengharum udara non-semprot, dupa' }
       };
 
       const THEMES = {
@@ -1362,7 +1481,7 @@
 
       const I18N = {
         id: {
-          brandSub: 'Fragrance & IFRA 51 Studio',
+          brandSub: 'Fragrance & IFRA Studio',
           hideModeLabel: 'Mode Hide',
           teleOil: 'Total Bibit',
           teleSolvent: 'Pelarut',
@@ -1370,11 +1489,11 @@
           teleConc: 'Konsentrasi',
           formulaCardTitle: '⚗️ Konfigurasi Target Formula',
           formulaNameLabel: 'Nama Racikan',
-          ifraCategoryLabel: 'Kategori Produk IFRA (51st Amd)',
+          ifraCategoryLabel: 'Kategori Produk IFRA',
           targetVolLabel: 'Target Botol (mL)',
           targetConcLabel: 'Target Konsentrasi (%)',
           autoScaleBtn: '⚖️ Auto-Scale ke Target',
-          ifraCatalogBtn: '📚 Katalog IFRA 51',
+          ifraCatalogBtn: '📚 Katalog IFRA',
           oilsCardTitle: '🧪 Takaran Bibit Parfum',
           saveRecipeBtn: '💾 Simpan ke Resep',
           sendTrackerBtn: '⏳ Catat ke Tracker',
@@ -1399,7 +1518,7 @@
           ifraCappedToast: 'Takaran disesuaikan ke batas aman IFRA!'
         },
         en: {
-          brandSub: 'Fragrance & IFRA 51 Studio',
+          brandSub: 'Fragrance & IFRA Studio',
           hideModeLabel: 'Hide Mode',
           teleOil: 'Total Oil',
           teleSolvent: 'Solvent',
@@ -1407,11 +1526,11 @@
           teleConc: 'Concentration',
           formulaCardTitle: '⚗️ Target Formula Setup',
           formulaNameLabel: 'Formula Name',
-          ifraCategoryLabel: 'IFRA Product Category (51st Amd)',
+          ifraCategoryLabel: 'IFRA Product Category',
           targetVolLabel: 'Target Bottle (mL)',
           targetConcLabel: 'Target Concentration (%)',
           autoScaleBtn: '⚖️ Auto-Scale to Target',
-          ifraCatalogBtn: '📚 IFRA 51 Catalog',
+          ifraCatalogBtn: '📚 IFRA Catalog',
           oilsCardTitle: '🧪 Fragrance Oil Dosage',
           saveRecipeBtn: '💾 Save to Recipes',
           sendTrackerBtn: '⏳ Log to Tracker',
@@ -1534,12 +1653,14 @@
                 note: ['Top', 'Heart', 'Base'].includes(o.note) ? o.note : 'Base',
                 density: Number(o.density) > 0 ? Number(o.density) : 0.92,
                 ml: roundMl4(o.ml),
-                ifraMaxPct: Number(o.ifraMaxPct) > 0 ? Number(o.ifraMaxPct) : 12.0,
+                ifraMaxPct: Number(o.ifraMaxPct) > 0 ? Number(o.ifraMaxPct) : 0,
                 dpm: Number(o.dpm) > 0 ? Number(o.dpm) : 0,
                 ifraByCat: (function (b) {
                   const out = {};
-                  ['cat5a', 'cat2', 'cat10a'].forEach(function (k) {
-                    if (b && Number(b[k]) > 0) out[k] = Number(b[k]);
+                  Object.keys(IFRA_CATEGORIES).forEach(function (k) {
+                    if (b && b[k] !== undefined && b[k] !== null && b[k] !== '' && Number.isFinite(Number(b[k])) && Number(b[k]) >= 0) {
+                      out[k] = Math.min(100, Number(b[k]));
+                    }
                   });
                   return out;
                 })(o.ifraByCat)
@@ -1621,35 +1742,84 @@
         return own > 0 ? own : Math.max(1, Number(state.dropsPerMl) || 20);
       }
 
-      function getEffectiveIfraLimitPct(oil) {
-        const baseLimit = Number(oil.ifraMaxPct) > 0 ? Number(oil.ifraMaxPct) : 100;
+      // Mengambil batas IFRA bibit untuk kategori terpilih.
+      // known=false berarti datanya belum diisi: bibit itu TIDAK dicek (bukan "aman").
+      function getIfraLimit(oil) {
         const catKey = IFRA_CATEGORIES[state.ifraCategory] ? state.ifraCategory : 'cat4';
-        const cat = IFRA_CATEGORIES[catKey];
         const live = findLiveOil(oil);
-        const byCat = oil.ifraByCat || (live && live.ifraByCat) || null;
-        const override = byCat ? Number(byCat[catKey]) : 0;
-        if (catKey !== 'cat4' && override > 0) {
-          return Math.min(100, Math.round(override * 100) / 100);
+        const src = live || oil || {};
+        const byCat = src.ifraByCat || (oil && oil.ifraByCat) || {};
+        if (Object.prototype.hasOwnProperty.call(byCat, catKey) && Number.isFinite(Number(byCat[catKey])) && Number(byCat[catKey]) >= 0) {
+          return { pct: Math.min(100, Math.round(Number(byCat[catKey]) * 100) / 100), known: true };
         }
-        return Math.min(100, Math.round(baseLimit * cat.mult * 100) / 100);
+        if (catKey === 'cat4') {
+          const base = Number(src.ifraMaxPct);
+          if (base > 0) return { pct: Math.min(100, base), known: true };
+        }
+        return { pct: 100, known: false };
+      }
+
+      function getEffectiveIfraLimitPct(oil) {
+        return getIfraLimit(oil).pct;
+      }
+
+      // value: null = hapus (belum diisi), 0 = tidak diizinkan, 100 = tanpa batas
+      function setOilLimit(oil, catKey, value) {
+        if (!oil || !IFRA_CATEGORIES[catKey]) return;
+        if (!oil.ifraByCat) oil.ifraByCat = {};
+        if (catKey === 'cat4') {
+          if (value === null) {
+            oil.ifraMaxPct = 0;
+            delete oil.ifraByCat.cat4;
+          } else if (value === 0) {
+            oil.ifraMaxPct = 0;
+            oil.ifraByCat.cat4 = 0;
+          } else {
+            oil.ifraMaxPct = value;
+            delete oil.ifraByCat.cat4;
+          }
+          return;
+        }
+        if (value === null) delete oil.ifraByCat[catKey];
+        else oil.ifraByCat[catKey] = value;
+      }
+
+      function getOilLimitInputValue(oil, catKey) {
+        const by = oil.ifraByCat || {};
+        if (Object.prototype.hasOwnProperty.call(by, catKey)) return String(by[catKey]);
+        if (catKey === 'cat4' && Number(oil.ifraMaxPct) > 0) return String(Number(oil.ifraMaxPct));
+        return '';
+      }
+
+      function buildIfraBadgeHtml(ifra) {
+        if (ifra.noData) return '<span class="ifra-badge-warn mono">ℹ️ Batas kategori ini belum diisi</span>';
+        if (ifra.isOver) {
+          if (ifra.maxPct === 0) return '<span class="ifra-badge-over mono">🚨 TIDAK DIIZINKAN di kategori ini</span>';
+          return '<span class="ifra-badge-over mono">🚨 OVER +' + ifra.overPct.toFixed(1) + '% (Max ' + ifra.maxPct.toFixed(1) + '%)</span>';
+        }
+        if (ifra.isWarn) return '<span class="ifra-badge-warn mono">⚠️ ' + ifra.actualPct.toFixed(1) + '% / ' + ifra.maxPct.toFixed(1) + '%</span>';
+        if (ifra.maxPct >= 100) return '<span class="ifra-badge-safe mono">Tanpa batas</span>';
+        return '<span class="ifra-badge-safe mono">IFRA ≤' + ifra.maxPct.toFixed(1) + '%</span>';
       }
 
       function evaluateOilIfraStatus(oil, actualPct, finalVolumeMl) {
-        const maxPct = getEffectiveIfraLimitPct(oil);
+        const lim = getIfraLimit(oil);
+        const maxPct = lim.pct;
         const sg = Number(oil.density) || 0.92;
         const maxMl = roundMl4((maxPct / 100) * finalVolumeMl);
         const maxGrams = roundGram2(maxMl * sg);
         const curMl = roundMl4(oil.ml);
         const curGrams = roundGram2(curMl * sg);
 
-        const isOver = actualPct > maxPct + 0.05;
-        const isWarn = !isOver && actualPct >= maxPct * 0.85;
+        const isOver = lim.known && (maxPct === 0 ? actualPct > 0 : actualPct > maxPct + 0.05);
+        const isWarn = lim.known && !isOver && maxPct > 0 && actualPct >= maxPct * 0.85;
         const overPct = Math.max(0, actualPct - maxPct);
         const overMl = Math.max(0, roundMl4(curMl - maxMl));
         const overGrams = Math.max(0, roundGram2(curGrams - maxGrams));
 
         return {
           maxPct: maxPct,
+          noData: !lim.known,
           actualPct: actualPct,
           maxMl: maxMl,
           maxGrams: maxGrams,
@@ -1819,14 +1989,7 @@
               stepAttr = '1';
             }
 
-            let ifraBadgeHtml = '<span class="ifra-badge-safe mono">IFRA ≤' + ifra.maxPct.toFixed(1) + '%</span>';
-            if (ifra.isOver) {
-              ifraBadgeHtml =
-                '<span class="ifra-badge-over mono">🚨 OVER +' + ifra.overPct.toFixed(1) + '% (Max ' + ifra.maxPct.toFixed(1) + '%)</span>';
-            } else if (ifra.isWarn) {
-              ifraBadgeHtml =
-                '<span class="ifra-badge-warn mono">⚠️ ' + ifra.actualPct.toFixed(1) + '% / ' + ifra.maxPct.toFixed(1) + '%</span>';
-            }
+            const ifraBadgeHtml = buildIfraBadgeHtml(ifra);
 
             const overageBoxHtml = ifra.isOver
               ? '<div class="ifra-overage-box" data-oil-overbox="' + escapeHtml(oil.id) + '">' +
@@ -1903,16 +2066,7 @@
         }
 
         if (ifra && badgeEl) {
-          if (ifra.isOver) {
-            badgeEl.innerHTML =
-              '<span class="ifra-badge-over mono">🚨 OVER +' + ifra.overPct.toFixed(1) + '% (Max ' + ifra.maxPct.toFixed(1) + '%)</span>';
-          } else if (ifra.isWarn) {
-            badgeEl.innerHTML =
-              '<span class="ifra-badge-warn mono">⚠️ ' + ifra.actualPct.toFixed(1) + '% / ' + ifra.maxPct.toFixed(1) + '%</span>';
-          } else {
-            badgeEl.innerHTML =
-              '<span class="ifra-badge-safe mono">IFRA ≤' + ifra.maxPct.toFixed(1) + '%</span>';
-          }
+          badgeEl.innerHTML = buildIfraBadgeHtml(ifra);
         }
 
         if (ifra && overboxEl) {
@@ -1964,8 +2118,16 @@
             overallBadge.className = 'ifra-badge-over mono';
             overallBadge.textContent = '🚨 ' + violations.length + ' OVER IFRA';
           } else {
-            overallBadge.className = 'ifra-badge-safe mono';
-            overallBadge.textContent = '✓ IFRA SAFE';
+            const unchecked = (m.oilItems || []).filter(function (o) {
+              return o.ml > 0 && o.ifra && o.ifra.noData;
+            });
+            if (unchecked.length > 0) {
+              overallBadge.className = 'ifra-badge-warn mono';
+              overallBadge.textContent = 'ℹ️ ' + unchecked.length + ' bibit belum ada batas';
+            } else {
+              overallBadge.className = 'ifra-badge-safe mono';
+              overallBadge.textContent = '✓ DALAM BATAS INPUT';
+            }
           }
         }
 
@@ -2175,6 +2337,18 @@
         saveState();
       }
 
+
+      function populateIfraCategorySelect() {
+        const sel = document.getElementById('ifraCategorySelect');
+        if (!sel) return;
+        sel.innerHTML = Object.keys(IFRA_CATEGORIES)
+          .map(function (k) {
+            return '<option value="' + k + '">' + escapeHtml(IFRA_CATEGORIES[k].label) + '</option>';
+          })
+          .join('');
+        sel.value = IFRA_CATEGORIES[state.ifraCategory] ? state.ifraCategory : 'cat4';
+      }
+
       function syncControlsUI() {
         const nameInp = document.getElementById('formulaNameInput');
         const volInp = document.getElementById('targetVolumeInput');
@@ -2291,6 +2465,7 @@
           let oilMl = 0;
           let oilG = 0;
           const overNames = [];
+          const noDataNames = [];
 
           (rec.oilsSnapshot || []).forEach(function (o) {
             const liveOil = state.oils.find(function (lo) {
@@ -2320,8 +2495,10 @@
             if (ml <= 0) return;
             const sg = liveOil ? Number(liveOil.density) : Number(o.density) || 0.92;
             const actualPct = rec.calcBasis === 'ww' ? (roundGram2(ml * sg) / denom) * 100 : (ml / denom) * 100;
-            const maxPct = getEffectiveIfraLimitPct(liveOil || o);
-            if (actualPct > maxPct + 0.05) {
+            const lim = getIfraLimit(liveOil || o);
+            if (!lim.known) {
+              noDataNames.push(o.name);
+            } else if (lim.pct === 0 ? actualPct > 0 : actualPct > lim.pct + 0.05) {
               overNames.push(o.name);
             }
           });
@@ -2331,7 +2508,9 @@
           const ifraStatusTag =
             overNames.length > 0
               ? '<span class="ifra-badge-over mono" style="margin-top:4px;">🚨 OVER IFRA: ' + escapeHtml(overNames.join(', ')) + '</span>'
-              : '<span class="ifra-badge-safe mono" style="margin-top:4px;">✓ IFRA OK</span>';
+              : noDataNames.length > 0
+              ? '<span class="ifra-badge-warn mono" style="margin-top:4px;">ℹ️ Batas belum lengkap: ' + escapeHtml(noDataNames.join(', ')) + '</span>'
+              : '<span class="ifra-badge-safe mono" style="margin-top:4px;">✓ Dalam batas input</span>';
 
           return (
             '<div id="rec-card-' + escapeHtml(rec.id) + '" class="oil-card ' + (overNames.length > 0 ? 'ifra-exceeded ' : '') + (isLinked ? 'has-dose ' : '') + (isHighlight ? 'linked-highlight' : '') + '">' +
@@ -2402,7 +2581,9 @@
               note: snap.note || 'Base',
               density: Number(snap.density) || 0.92,
               ml: 0,
-              ifraMaxPct: Number(snap.ifraMaxPct) || 12.0
+              ifraMaxPct: Number(snap.ifraMaxPct) > 0 ? Number(snap.ifraMaxPct) : 0,
+              dpm: 0,
+              ifraByCat: {}
             };
             state.oils.push(existing);
           }
@@ -2593,21 +2774,25 @@
                     '</div>' +
                     '<div>' +
                       '<label class="field-label">Batas IFRA Cat 4 (%)</label>' +
-                      '<input type="number" step="0.1" class="input-field mono" data-edit-oil-ifra="' + escapeHtml(o.id) + '" value="' + Number(o.ifraMaxPct || 12).toFixed(1) + '" />' +
+                      '<input type="number" step="0.01" min="0" placeholder="kosong = belum diisi" class="input-field mono" data-edit-oil-limit="' + escapeHtml(o.id) + '|cat4" value="' + escapeHtml(getOilLimitInputValue(o, 'cat4')) + '" />' +
                     '</div>' +
                   '</div>' +
-                  '<div class="field-label" style="margin-top:8px;">Batas khusus kategori lain (%) — kosong = pakai estimasi</div>' +
-                  '<div class="grid-3">' +
-                    [['cat5a', '5A'], ['cat2', '2'], ['cat10a', '10A']].map(function (c) {
-                      const v = o.ifraByCat && Number(o.ifraByCat[c[0]]) > 0 ? Number(o.ifraByCat[c[0]]) : '';
-                      return (
-                        '<div>' +
-                          '<label class="field-label">Cat ' + c[1] + '</label>' +
-                          '<input type="number" step="0.01" min="0" class="input-field mono" data-edit-oil-ifra-cat="' + escapeHtml(o.id) + '|' + c[0] + '" value="' + v + '" />' +
-                        '</div>'
-                      );
-                    }).join('') +
-                  '</div>' +
+                  '<details style="margin-top:8px;">' +
+                    '<summary class="field-label" style="cursor:pointer;">Batas kategori lain (%) — dari sertifikat IFRA pemasok</summary>' +
+                    '<div class="muted" style="font-size:11px;margin:4px 0;">Kosong = belum diisi (tidak dicek) • 0 = tidak diizinkan • 100 = tanpa batas</div>' +
+                    '<div class="grid-3">' +
+                      Object.keys(IFRA_CATEGORIES).filter(function (k) {
+                        return k !== 'cat4';
+                      }).map(function (k) {
+                        return (
+                          '<div>' +
+                            '<label class="field-label">Cat ' + IFRA_CATEGORIES[k].short + '</label>' +
+                            '<input type="number" step="0.01" min="0" class="input-field mono" data-edit-oil-limit="' + escapeHtml(o.id) + '|' + k + '" value="' + escapeHtml(getOilLimitInputValue(o, k)) + '" />' +
+                          '</div>'
+                        );
+                      }).join('') +
+                    '</div>' +
+                  '</details>' +
                   '<div style="margin-top:8px;">' +
                     '<label class="field-label">Tetes per mL bibit ini — kosong = default global (' + (Number(state.dropsPerMl) || 20) + ')</label>' +
                     '<input type="number" step="1" min="0" class="input-field mono" data-edit-oil-dpm="' + escapeHtml(o.id) + '" value="' + (Number(o.dpm) > 0 ? Number(o.dpm) : '') + '" />' +
@@ -2632,7 +2817,8 @@
                 '</div>' +
                 '<div class="mono" style="text-align:right;font-size:11px;">' +
                   '<div>SG ' + item.density.toFixed(2) + '</div>' +
-                  '<div class="accent-text">Cat4 ≤' + item.ifraMaxPct + '%</div>' +
+                  '<div class="accent-text">Cat 4 ≈ ' + item.ifraMaxPct + '%</div>' +
+                  '<div class="muted" style="font-size:10px;">belum diverifikasi</div>' +
                 '</div>' +
               '</div>' +
               '<button type="button" data-action="add-ifra-item" data-cat-idx="' + idx + '" class="btn-secondary" style="width:100%;">+ Tambah ke Meja Racik</button>' +
@@ -2645,6 +2831,7 @@
         const dpm = Math.max(1, Number(state.dropsPerMl) || 20);
         let totalG = 0;
         const overWarnings = [];
+        const noDataNames = [];
         const oilLines = (oilsSnapshot || [])
           .filter(function (o) {
             return roundMl4(o.ml) > 0;
@@ -2655,8 +2842,10 @@
             const tts = Math.round(ml * getOilDpm(o));
             totalG = roundGram2(totalG + g);
             const pct = Number(volMl) > 0 ? (ml / Number(volMl)) * 100 : 0;
-            const maxPct = getEffectiveIfraLimitPct(o);
-            const isOver = pct > maxPct + 0.05;
+            const lim = getIfraLimit(o);
+            const maxPct = lim.pct;
+            if (!lim.known) noDataNames.push(o.name);
+            const isOver = lim.known && (maxPct === 0 ? pct > 0 : pct > maxPct + 0.05);
             if (isOver) {
               overWarnings.push('🚨 ' + o.name + ' (' + pct.toFixed(1) + '% > batas IFRA ' + maxPct.toFixed(1) + '%)');
             }
@@ -2666,6 +2855,8 @@
         const ifraHeader =
           overWarnings.length > 0
             ? '🚨 *PERINGATAN IFRA (' + (state.ifraCategory || 'cat4').toUpperCase() + ')*:\n' + overWarnings.join('\n') + '\n\n'
+            : noDataNames.length > 0
+            ? 'ℹ️ *Status (' + (state.ifraCategory || 'cat4').toUpperCase() + ')*: batas IFRA belum diisi untuk: ' + noDataNames.join(', ') + ' (tidak dicek)\n\n'
             : '✅ *Status (' + (state.ifraCategory || 'cat4').toUpperCase() + ')*: Dalam batas yang diinput (bukan sertifikasi IFRA)\n\n';
 
         return (
@@ -2923,7 +3114,9 @@
               note: item.note,
               density: item.density,
               ml: 0,
-              ifraMaxPct: item.ifraMaxPct
+              ifraMaxPct: item.ifraMaxPct,
+              dpm: 0,
+              ifraByCat: {}
             });
             renderOilCards();
             renderSettingsTab();
@@ -2946,7 +3139,7 @@
             note: noteSel ? noteSel.value : 'Base',
             density: Math.max(0.5, Number(sgInp ? sgInp.value : 0.92) || 0.92),
             ml: 0,
-            ifraMaxPct: Math.min(100, Math.max(0.01, Number(ifraInp ? ifraInp.value : 12) || 12)),
+            ifraMaxPct: ifraInp && Number(ifraInp.value) > 0 ? Math.min(100, Number(ifraInp.value)) : 0,
             dpm: 0,
             ifraByCat: {}
           });
@@ -2979,6 +3172,44 @@
           state.theme = actionEl.getAttribute('data-theme') || 'amber';
           applyTheme();
           saveState();
+        } else if (action === 'ifra-csv-template') {
+          copyTextToClipboard(buildIfraCsvTemplate());
+        } else if (action === 'ifra-csv-import') {
+          const area = document.getElementById('ifraCsvArea');
+          importIfraCsv(area ? area.value : '');
+        } else if (action === 'ifra-csv-file') {
+          const fi = document.getElementById('ifraCsvFile');
+          if (fi) fi.click();
+        } else if (action === 'open-ai') {
+          openAi();
+        } else if (action === 'close-ai') {
+          closeAi();
+        } else if (action === 'ai-send') {
+          const inp = document.getElementById('aiInput');
+          aiSend(inp ? inp.value : '');
+        } else if (action === 'ai-chip') {
+          const fill = actionEl.getAttribute('data-ai-fill');
+          if (fill) {
+            const inp = document.getElementById('aiInput');
+            if (inp) {
+              inp.value = fill;
+              inp.focus();
+            }
+          } else {
+            aiSend(actionEl.getAttribute('data-ai-prompt') || '');
+          }
+        } else if (action === 'ai-apply') {
+          applyAiAdjustments(Number(actionEl.getAttribute('data-ai-index')));
+        } else if (action === 'ai-clear') {
+          if (window.confirm('Hapus seluruh riwayat chat AI?')) {
+            aiMessages = [];
+            aiLastError = '';
+            saveAiChat();
+            renderAiChat();
+            showToast('Riwayat chat dihapus.');
+          }
+        } else if (action === 'ai-test') {
+          testAiConnection();
         } else if (action === 'backup-copy') {
           copyTextToClipboard(buildBackupJson());
         } else if (action === 'backup-download') {
@@ -3082,13 +3313,15 @@
             renderOilCards();
             recalculateAll(true);
           }
-        } else if (target.hasAttribute('data-edit-oil-ifra')) {
-          const oilId = target.getAttribute('data-edit-oil-ifra');
+        } else if (target.hasAttribute('data-edit-oil-limit')) {
+          const parts = String(target.getAttribute('data-edit-oil-limit')).split('|');
           const oil = state.oils.find(function (o) {
-            return o.id === oilId;
+            return o.id === parts[0];
           });
-          if (oil) {
-            oil.ifraMaxPct = Math.min(100, Math.max(0.01, Number(target.value) || 12));
+          if (oil && IFRA_CATEGORIES[parts[1]]) {
+            const raw = String(target.value).trim().replace(',', '.');
+            const num = raw === '' ? null : Number(raw);
+            setOilLimit(oil, parts[1], num === null || !Number.isFinite(num) ? null : Math.min(100, Math.max(0, num)));
             renderOilCards();
             recalculateAll(true);
           }
@@ -3103,19 +3336,6 @@
             renderOilCards();
             recalculateAll(true);
           }
-        } else if (target.hasAttribute('data-edit-oil-ifra-cat')) {
-          const parts = String(target.getAttribute('data-edit-oil-ifra-cat')).split('|');
-          const oil = state.oils.find(function (o) {
-            return o.id === parts[0];
-          });
-          if (oil && ['cat5a', 'cat2', 'cat10a'].includes(parts[1])) {
-            if (!oil.ifraByCat) oil.ifraByCat = {};
-            const v = Number(target.value);
-            if (v > 0) oil.ifraByCat[parts[1]] = Math.min(100, v);
-            else delete oil.ifraByCat[parts[1]];
-            renderOilCards();
-            recalculateAll(true);
-          }
         } else if (target.id === 'customAccentColor' || target.id === 'customBgColor') {
           state.theme = 'custom';
           state.customColors.accent = document.getElementById('customAccentColor').value;
@@ -3124,6 +3344,589 @@
           saveState();
         }
       });
+
+      /* ---- IFRA limits CSV import ---- */
+      function parseCsvText(text) {
+        const s = String(text || '').replace(/^\uFEFF/, '');
+        const firstLine = s.split(/\r?\n/).find(function (l) {
+          return l.trim() !== '';
+        }) || '';
+        const count = function (ch) {
+          return firstLine.split(ch).length - 1;
+        };
+        let delim = ',';
+        if (count(';') > count(delim)) delim = ';';
+        if (count('\t') > count(delim)) delim = '\t';
+        const rows = [];
+        let row = [];
+        let cell = '';
+        let inQ = false;
+        const pushRow = function () {
+          row.push(cell);
+          cell = '';
+          if (row.some(function (c) { return c.trim() !== ''; })) rows.push(row);
+          row = [];
+        };
+        for (let i = 0; i < s.length; i++) {
+          const ch = s[i];
+          if (inQ) {
+            if (ch === '"') {
+              if (s[i + 1] === '"') { cell += '"'; i++; } else inQ = false;
+            } else cell += ch;
+          } else if (ch === '"') inQ = true;
+          else if (ch === delim) { row.push(cell); cell = ''; }
+          else if (ch === '\n' || ch === '\r') {
+            if (ch === '\r' && s[i + 1] === '\n') i++;
+            pushRow();
+          } else cell += ch;
+        }
+        pushRow();
+        return rows;
+      }
+
+      // -> {kind:'skip'} | {kind:'value', value:number} | {kind:'invalid'}
+      function parseIfraValue(raw) {
+        let s = String(raw == null ? '' : raw).trim().toLowerCase();
+        if (s === '' || s === '-' || s === '—' || s === 'n/a' || s === 'na' || s === 'tbd' || s === 'tba' || /^on\s*request/.test(s) || s === 'request' || s === 'belum ada') {
+          return { kind: 'skip' };
+        }
+        if (/^(not\s*limited|no\s*limits?|unlimited|no\s*restriction|not\s*restricted|tidak\s*terbatas|tanpa\s*batas)$/.test(s)) {
+          return { kind: 'value', value: 100 };
+        }
+        if (/^(not\s*approved|not\s*allowed|prohibited|banned|tidak\s*diizinkan|dilarang)$/.test(s)) {
+          return { kind: 'value', value: 0 };
+        }
+        s = s.replace(/%/g, '').replace(/\s/g, '');
+        if (s.indexOf(',') !== -1 && s.indexOf('.') === -1) s = s.replace(',', '.');
+        if (!/^\d+(\.\d+)?$/.test(s)) return { kind: 'invalid' };
+        const n = Number(s);
+        if (!Number.isFinite(n) || n < 0 || n > 100) return { kind: 'invalid' };
+        return { kind: 'value', value: n };
+      }
+
+      function buildIfraCsvTemplate() {
+        const keys = Object.keys(IFRA_CATEGORIES);
+        const esc = function (v) {
+          const t = String(v == null ? '' : v);
+          return /[",;\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t;
+        };
+        const lines = [['name', 'note', 'sg'].concat(keys).join(',')];
+        state.oils.forEach(function (o) {
+          lines.push(
+            [o.name, o.note, Number(o.density).toFixed(2)]
+              .concat(
+                keys.map(function (k) {
+                  return getOilLimitInputValue(o, k);
+                })
+              )
+              .map(esc)
+              .join(',')
+          );
+        });
+        return lines.join('\n');
+      }
+
+      function importIfraCsv(text) {
+        const rows = parseCsvText(text);
+        const result = { updated: 0, added: 0, skipped: 0, invalidCells: 0, unknownCols: [], error: '' };
+        const out = document.getElementById('ifraCsvResult');
+        const finish = function () {
+          const msg = result.error
+            ? result.error
+            : 'Impor selesai: ' + result.updated + ' bibit diperbarui, ' + result.added + ' ditambahkan' +
+              (result.skipped ? ', ' + result.skipped + ' baris tanpa nama dilewati' : '') +
+              (result.invalidCells ? ', ' + result.invalidCells + ' sel tidak valid diabaikan' : '') +
+              (result.unknownCols.length ? '. Kolom tidak dikenali: ' + result.unknownCols.join(', ') : '') + '.';
+          if (out) out.textContent = msg;
+          showToast(result.error ? result.error : 'Impor batas IFRA selesai.');
+          return result;
+        };
+        if (rows.length < 2) {
+          result.error = 'CSV kosong atau hanya berisi header.';
+          return finish();
+        }
+        const nameAlias = ['name', 'nama', 'bibit', 'oil', 'product', 'productname', 'fragrance'];
+        const noteAlias = ['note', 'nada', 'position', 'posisi'];
+        const sgAlias = ['sg', 'density', 'densitas', 'specificgravity', 'bj', 'beratjenis'];
+        const colMap = [];
+        rows[0].forEach(function (h, idx) {
+          const key = String(h).trim().toLowerCase().replace(/[\s_\-.]/g, '');
+          if (key === '') return;
+          if (nameAlias.indexOf(key) !== -1) colMap[idx] = { type: 'name' };
+          else if (noteAlias.indexOf(key) !== -1) colMap[idx] = { type: 'note' };
+          else if (sgAlias.indexOf(key) !== -1) colMap[idx] = { type: 'sg' };
+          else {
+            const m = /^(?:cat|category|kategori)?(\d{1,2})([abcd])?$/.exec(key);
+            const ck = m ? 'cat' + m[1] + (m[2] || '') : '';
+            if (ck && IFRA_CATEGORIES[ck]) colMap[idx] = { type: 'cat', key: ck };
+            else result.unknownCols.push(String(h).trim());
+          }
+        });
+        if (!colMap.some(function (c) { return c && c.type === 'name'; })) {
+          result.error = 'Kolom "name" tidak ditemukan di header.';
+          return finish();
+        }
+        const noteFix = { top: 'Top', heart: 'Heart', middle: 'Heart', mid: 'Heart', base: 'Base' };
+        for (let r = 1; r < rows.length; r++) {
+          const cells = rows[r];
+          let name = '';
+          let note = '';
+          let sg = 0;
+          const limits = [];
+          cells.forEach(function (val, idx) {
+            const c = colMap[idx];
+            if (!c) return;
+            if (c.type === 'name') name = String(val).trim();
+            else if (c.type === 'note') note = noteFix[String(val).trim().toLowerCase()] || '';
+            else if (c.type === 'sg') {
+              const n = Number(String(val).trim().replace(',', '.'));
+              sg = n >= 0.5 && n <= 1.8 ? n : 0;
+            } else if (c.type === 'cat') {
+              const p = parseIfraValue(val);
+              if (p.kind === 'invalid') result.invalidCells++;
+              else if (p.kind === 'value') limits.push([c.key, p.value]);
+            }
+          });
+          if (!name) {
+            result.skipped++;
+            continue;
+          }
+          let oil = state.oils.find(function (o) {
+            return o.name.trim().toLowerCase() === name.toLowerCase();
+          });
+          if (oil) {
+            result.updated++;
+            if (note) oil.note = note;
+            if (sg) oil.density = sg;
+          } else {
+            oil = {
+              id: 'imp_' + Date.now().toString(36) + '_' + r,
+              name: name,
+              note: note || 'Base',
+              density: sg || 0.92,
+              ml: 0,
+              ifraMaxPct: 0,
+              dpm: 0,
+              ifraByCat: {}
+            };
+            state.oils.push(oil);
+            result.added++;
+          }
+          limits.forEach(function (l) {
+            setOilLimit(oil, l[0], l[1]);
+          });
+        }
+        alertedOverIds.clear();
+        renderOilCards();
+        renderSettingsTab();
+        recalculateAll(true);
+        return finish();
+      }
+
+      document.addEventListener('change', function (e) {
+        const target = e.target;
+        if (!target || target.id !== 'ifraCsvFile') return;
+        const f = target.files && target.files[0];
+        if (!f) return;
+        const reader = new FileReader();
+        reader.onload = function () {
+          const area = document.getElementById('ifraCsvArea');
+          if (area) area.value = String(reader.result || '');
+          importIfraCsv(reader.result);
+          target.value = '';
+        };
+        reader.onerror = function () {
+          showToast('Gagal membaca file.');
+        };
+        reader.readAsText(f);
+      });
+
+      /* ---- Master Perfumer AI ---- */
+      const AI_CFG_KEY = 'vencerlab_ai_cfg_v1';
+      const AI_CHAT_KEY = 'vencerlab_ai_chat_v1';
+      const AI_DEFAULT_MODEL = 'claude-sonnet-5-5';
+      const AI_DIRECT_URL = 'https://api.anthropic.com/v1/messages';
+
+      const AI_SYSTEM_PROMPT = [
+        'Kamu adalah "Master Perfumer", asisten peracik parfum tingkat ahli di dalam aplikasi VencerLab. Pengguna adalah peracik parfum DIY hingga semi-profesional berbahasa Indonesia.',
+        '',
+        'Keahlian: piramida aroma (top/heart/base) dan keseimbangannya, keluarga olfaktori (citrus, floral, woody, amber/oriental, gourmand, fougère, chypre, aquatic, musk, oud), karakter bahan alami, isolate dan sintetis (mis. Iso E Super, Ambroxan, Hedione, Galaxolide, Cashmeran), fiksatif, DPG, pelarut, konsentrasi (EDT/EDP/Extrait), maserasi, chilling, filtrasi, stabilitas, troubleshooting aroma, akord, dan teknik layering.',
+        '',
+        'Cara menjawab:',
+        '- Bahasa Indonesia, ringkas dan praktis untuk dibaca di layar HP. Mulai dengan kesimpulan 1-2 kalimat, lalu poin-poin.',
+        '- Beri saran spesifik dan terukur (dalam gram, sesuai total bibit yang ada), jelaskan alasan dan trade-off. Ubah sedikit demi sedikit dan sarankan uji kecil (mis. 1-2 mL) sebelum batch besar.',
+        '- Gunakan data formula dari aplikasi bila ada. Jangan mengarang data yang tidak diberikan. Bila perlu info tambahan, ajukan satu pertanyaan singkat atau nyatakan asumsimu.',
+        '- Kamu tidak bisa mencium aroma. Penilaian aroma adalah perkiraan berdasarkan nama/jenis bahan; ajak pengguna memvalidasi dengan strip uji (blotter).',
+        '',
+        'Keselamatan:',
+        '- Batas IFRA di aplikasi adalah angka yang diisi pengguna dari sertifikat pemasok. Bila data menyebut batas kategori BELUM DIISI, jangan menganggap bibit itu aman; minta pengguna mengisinya. Jangan pernah menyatakan formula "aman", "patuh IFRA" atau "tersertifikasi". Bila ada bahan melewati batas, ingatkan dan sarankan menurunkannya. Arahkan pengguna memeriksa SDS/sertifikat IFRA dari pemasok untuk batas resmi.',
+        '- Ingatkan uji tempel (patch test) untuk formula baru, serta kehati-hatian pada alergen/sensitizer (mis. cinnamal, eugenol, oakmoss) dan sitrus fototoksik.',
+        '- Jangan menyarankan bahan yang tidak layak untuk kulit atau parfum (mis. metanol, isopropil alkohol sebagai pengganti etanol parfum, bahan tanpa data keamanan kosmetik). Jangan memberi klaim medis.',
+        '',
+        'Format penerapan takaran: bila pengguna meminta mengoptimalkan atau menerapkan takaran, akhiri jawaban dengan satu blok kode ```json berisi {"adjustments":[{"name":"<nama bibit persis seperti di daftar>","grams":<angka>}]}. Gunakan hanya bibit yang ada di daftar formula/"Bibit tersedia"; grams adalah takaran akhir bibit itu (bukan selisih). Jangan sertakan blok json bila tidak diminta.'
+      ].join('\n');
+
+      let aiMessages = [];
+      let aiBusy = false;
+      let aiLastError = '';
+
+      function loadAiCfg() {
+        let c = {};
+        try {
+          c = JSON.parse(localStorage.getItem(AI_CFG_KEY) || '{}') || {};
+        } catch (e) {
+          c = {};
+        }
+        return {
+          mode: c.mode === 'proxy' ? 'proxy' : 'direct',
+          apiKey: String(c.apiKey || ''),
+          proxyUrl: String(c.proxyUrl || ''),
+          model: String(c.model || '')
+        };
+      }
+
+      function saveAiCfg(cfg) {
+        try {
+          localStorage.setItem(AI_CFG_KEY, JSON.stringify(cfg));
+        } catch (e) {
+          /* ignore */
+        }
+      }
+
+      function loadAiChat() {
+        try {
+          const arr = JSON.parse(localStorage.getItem(AI_CHAT_KEY) || '[]');
+          aiMessages = Array.isArray(arr)
+            ? arr.filter(function (m) {
+                return m && (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string';
+              })
+            : [];
+        } catch (e) {
+          aiMessages = [];
+        }
+      }
+
+      function saveAiChat() {
+        try {
+          localStorage.setItem(AI_CHAT_KEY, JSON.stringify(aiMessages.slice(-30)));
+        } catch (e) {
+          /* ignore */
+        }
+      }
+
+      function syncAiSettingsUI() {
+        const cfg = loadAiCfg();
+        const set = function (id, v) {
+          const el = document.getElementById(id);
+          if (el) el.value = v;
+        };
+        set('aiMode', cfg.mode);
+        set('aiKey', cfg.apiKey);
+        set('aiProxyUrl', cfg.proxyUrl);
+        set('aiModel', cfg.model);
+        const d = document.getElementById('aiDirectGroup');
+        const p = document.getElementById('aiProxyGroup');
+        if (d) d.classList.toggle('hidden', cfg.mode === 'proxy');
+        if (p) p.classList.toggle('hidden', cfg.mode !== 'proxy');
+      }
+
+      document.addEventListener('input', function (e) {
+        const id = e.target && e.target.id;
+        if (id !== 'aiMode' && id !== 'aiKey' && id !== 'aiProxyUrl' && id !== 'aiModel') return;
+        const val = function (i) {
+          const el = document.getElementById(i);
+          return el ? el.value : '';
+        };
+        saveAiCfg({
+          mode: val('aiMode') === 'proxy' ? 'proxy' : 'direct',
+          apiKey: val('aiKey').trim(),
+          proxyUrl: val('aiProxyUrl').trim(),
+          model: val('aiModel').trim()
+        });
+        syncAiSettingsUI();
+      });
+
+      function buildAiContext() {
+        const m = computeFormulaMetrics();
+        const sol = state.solvent;
+        const lines = [];
+        lines.push('DATA FORMULA DI MEJA RACIK (dari aplikasi, bukan karangan):');
+        lines.push('Nama: ' + state.formulaName);
+        lines.push(
+          'Target: ' + state.targetVolumeMl + ' ml, konsentrasi ' + state.targetConcentrationPct + '% (' +
+            (state.calcBasis === 'ww' ? 'w/w' : 'v/v') + '), kategori IFRA ' + (state.ifraCategory || 'cat4')
+        );
+        lines.push(
+          'Hasil hitung: bibit ' + m.totalOilGrams.toFixed(2) + ' g (' + m.totalOilMl.toFixed(2) + ' ml), pelarut ' +
+            m.solventGrams.toFixed(2) + ' g (' + m.solventMl.toFixed(2) + ' ml), total ' + m.finalTotalGrams.toFixed(2) +
+            ' g (' + m.finalVolumeMl.toFixed(2) + ' ml), konsentrasi aktual ' + m.activeConc.toFixed(1) + '% (' + m.concClass + ')'
+        );
+        lines.push('Pelarut: alkohol ' + sol.alcPct + '%, DPG ' + sol.dpgPct + '%, aquades ' + sol.aquaPct + '%');
+
+        const used = m.oilItems.filter(function (o) {
+          return o.ml > 0;
+        });
+        const byNote = { Top: 0, Heart: 0, Base: 0 };
+        lines.push('Bibit terpakai:');
+        if (used.length === 0) lines.push('- (belum ada bibit terisi)');
+        used.forEach(function (o) {
+          byNote[o.note] = (byNote[o.note] || 0) + o.grams;
+          const status = o.ifra.noData ? 'batas kategori ini BELUM DIISI (tidak dicek, jangan dianggap aman)' : o.ifra.isOver ? 'MELEBIHI batas input' : o.ifra.isWarn ? 'mendekati batas' : 'dalam batas input';
+          lines.push(
+            '- ' + o.name + ' [' + o.note + ']: ' + o.grams.toFixed(2) + ' g (' + o.ml.toFixed(2) + ' ml, ' + o.drops +
+              ' tetes), ' + o.actualPct.toFixed(2) + '% dari total, batas input ' + (o.ifra.noData ? '-' : o.ifra.maxPct.toFixed(2) + '%') + ' -> ' + status
+          );
+        });
+        if (m.totalOilGrams > 0) {
+          const pct = function (v) {
+            return ((v / m.totalOilGrams) * 100).toFixed(0) + '%';
+          };
+          lines.push('Komposisi bibit per note (berat): Top ' + pct(byNote.Top) + ', Heart ' + pct(byNote.Heart) + ', Base ' + pct(byNote.Base));
+        }
+        const unused = m.oilItems
+          .filter(function (o) {
+            return o.ml <= 0;
+          })
+          .map(function (o) {
+            return o.name + ' [' + o.note + ']';
+          });
+        lines.push('Bibit tersedia (belum dipakai): ' + (unused.length ? unused.join(', ') : '-'));
+        return lines.join('\n');
+      }
+
+      function aiFormat(text) {
+        const safe = escapeHtml(text);
+        return safe
+          .split('\n')
+          .map(function (line) {
+            let l = line.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/`([^`]+)`/g, '<code>$1</code>');
+            const h = /^\s*#{1,4}\s+(.*)$/.exec(l);
+            if (h) return '<div style="margin-top:6px;"><strong>' + h[1] + '</strong></div>';
+            const li = /^\s*(?:[-*•]|\d+[.)])\s+(.*)$/.exec(l);
+            if (li) return '<div class="ai-li">• ' + li[1] + '</div>';
+            return l.trim() === '' ? '<div style="height:6px;"></div>' : '<div>' + l + '</div>';
+          })
+          .join('');
+      }
+
+      function parseAiAdjustments(text) {
+        const mm = /```json\s*([\s\S]*?)```/i.exec(text || '');
+        if (!mm) return null;
+        try {
+          const o = JSON.parse(mm[1]);
+          if (o && Array.isArray(o.adjustments)) {
+            const list = o.adjustments.filter(function (a) {
+              return a && typeof a.name === 'string' && Number.isFinite(Number(a.grams)) && Number(a.grams) >= 0 && Number(a.grams) <= 200;
+            });
+            return list.length ? list : null;
+          }
+        } catch (e) {
+          /* not valid json */
+        }
+        return null;
+      }
+
+      function stripAiJsonBlock(text) {
+        return String(text || '').replace(/```json[\s\S]*?```/gi, '').trim();
+      }
+
+      function renderAiChat() {
+        const box = document.getElementById('aiMessages');
+        if (!box) return;
+        let html = '';
+        if (aiMessages.length === 0 && !aiBusy) {
+          html +=
+            '<div class="ai-msg ai-bot">' +
+            aiFormat(
+              'Halo! Saya **Master Perfumer**. Saya bisa menganalisis keseimbangan formulamu, menyarankan penyesuaian takaran, ' +
+                'ide bibit tambahan, rencana maserasi, dan membantu troubleshooting aroma.\n\n' +
+                'Ketuk salah satu tombol di bawah atau tulis pertanyaanmu. Saran saya bukan pengganti uji cium, uji tempel, ' +
+                'dan pengecekan batas IFRA resmi dari pemasok bahan.'
+            ) +
+            '</div>';
+        }
+        aiMessages.forEach(function (m, i) {
+          if (m.role === 'user') {
+            html += '<div class="ai-msg ai-user">' + escapeHtml(m.content).replace(/\n/g, '<br>') + '</div>';
+          } else {
+            const adj = parseAiAdjustments(m.content);
+            html +=
+              '<div class="ai-msg ai-bot">' +
+              aiFormat(stripAiJsonBlock(m.content)) +
+              (adj
+                ? '<button type="button" data-action="ai-apply" data-ai-index="' + i + '" class="btn-primary" style="margin-top:8px;width:100%;">⚗️ Terapkan takaran ke Meja Racik</button>'
+                : '') +
+              '</div>';
+          }
+        });
+        if (aiBusy) html += '<div class="ai-msg ai-bot muted">Master Perfumer sedang meracik jawaban…</div>';
+        if (aiLastError) html += '<div class="ai-msg ai-err">⚠️ ' + escapeHtml(aiLastError) + '</div>';
+        box.innerHTML = html;
+        box.scrollTop = box.scrollHeight;
+        const btn = document.getElementById('aiSendBtn');
+        if (btn) btn.disabled = aiBusy;
+      }
+
+      function openAi() {
+        const modal = document.getElementById('aiChatModal');
+        if (!modal) return;
+        if (aiMessages.length === 0) loadAiChat();
+        modal.classList.remove('hidden');
+        renderAiChat();
+      }
+
+      function closeAi() {
+        const modal = document.getElementById('aiChatModal');
+        if (modal) modal.classList.add('hidden');
+      }
+
+      async function callAi(messages, systemText, maxTokens) {
+        if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+          throw new Error('Sedang offline. Fitur AI butuh internet; fitur lainnya tetap bisa dipakai tanpa koneksi.');
+        }
+        const cfg = loadAiCfg();
+        const model = cfg.model.trim() || AI_DEFAULT_MODEL;
+        const headers = { 'content-type': 'application/json' };
+        let url;
+        if (cfg.mode === 'proxy') {
+          if (!/^https:\/\//i.test(cfg.proxyUrl.trim())) throw new Error('Isi URL proxy (https://…) di Setelan ▸ Master Perfumer AI.');
+          url = cfg.proxyUrl.trim();
+        } else {
+          if (!cfg.apiKey.trim()) throw new Error('Isi kunci API di Setelan ▸ Master Perfumer AI.');
+          url = AI_DIRECT_URL;
+          headers['x-api-key'] = cfg.apiKey.trim();
+          headers['anthropic-version'] = '2023-06-01';
+          headers['anthropic-dangerous-direct-browser-access'] = 'true';
+        }
+        const ctrl = new AbortController();
+        const timer = setTimeout(function () {
+          ctrl.abort();
+        }, 60000);
+        let resp;
+        try {
+          resp = await fetch(url, {
+            method: 'POST',
+            headers: headers,
+            body: JSON.stringify({ model: model, max_tokens: maxTokens || 1500, system: systemText, messages: messages }),
+            signal: ctrl.signal
+          });
+        } catch (e) {
+          throw new Error(
+            e && e.name === 'AbortError'
+              ? 'Waktu habis (60 detik). Coba lagi.'
+              : 'Tidak bisa terhubung. Periksa internet, atau pengaturan proxy/CORS.'
+          );
+        } finally {
+          clearTimeout(timer);
+        }
+        let data = null;
+        try {
+          data = await resp.json();
+        } catch (e) {
+          data = null;
+        }
+        if (!resp.ok) {
+          const apiMsg = data && data.error ? (typeof data.error === 'string' ? data.error : data.error.message) : '';
+          if (resp.status === 401 || resp.status === 403) throw new Error('Kunci API / akses ditolak. Periksa kunci atau izin proxy. ' + (apiMsg || ''));
+          if (resp.status === 404) throw new Error('Model tidak ditemukan. Periksa nama model di Setelan. ' + (apiMsg || ''));
+          if (resp.status === 429) throw new Error('Terlalu banyak permintaan atau kuota habis. Coba lagi nanti.');
+          throw new Error('Server mengembalikan error ' + resp.status + (apiMsg ? ': ' + apiMsg : '') + '.');
+        }
+        const text =
+          data && Array.isArray(data.content)
+            ? data.content
+                .filter(function (b) {
+                  return b && b.type === 'text';
+                })
+                .map(function (b) {
+                  return b.text;
+                })
+                .join('\n')
+            : '';
+        if (!text.trim()) throw new Error('Jawaban kosong dari server.');
+        return text.trim();
+      }
+
+      async function aiSend(rawText) {
+        const text = String(rawText || '').trim();
+        if (!text || aiBusy) return;
+        const inp = document.getElementById('aiInput');
+        const include = document.getElementById('aiIncludeFormula');
+        aiLastError = '';
+        aiMessages.push({ role: 'user', content: text });
+        if (inp) inp.value = '';
+        aiBusy = true;
+        renderAiChat();
+
+        let history = aiMessages.slice(-12);
+        while (history.length && history[0].role !== 'user') history.shift();
+        const systemText = AI_SYSTEM_PROMPT + (!include || include.checked ? '\n\n' + buildAiContext() : '');
+
+        try {
+          const reply = await callAi(history, systemText, 1500);
+          aiMessages.push({ role: 'assistant', content: reply });
+          saveAiChat();
+        } catch (err) {
+          aiMessages.pop();
+          if (inp) inp.value = text;
+          aiLastError = err && err.message ? err.message : 'Terjadi kesalahan.';
+        } finally {
+          aiBusy = false;
+          renderAiChat();
+        }
+      }
+
+      async function testAiConnection() {
+        showToast('Menguji koneksi…');
+        try {
+          await callAi([{ role: 'user', content: 'Balas hanya dengan satu kata: OK' }], 'Kamu adalah penguji koneksi.', 20);
+          showToast('✅ Koneksi AI berhasil!');
+        } catch (err) {
+          showToast('❌ ' + (err && err.message ? err.message : 'Gagal terhubung.'));
+        }
+      }
+
+      function applyAiAdjustments(index) {
+        const msg = aiMessages[index];
+        const list = msg ? parseAiAdjustments(msg.content) : null;
+        if (!list) {
+          showToast('Tidak ada takaran yang bisa diterapkan.');
+          return;
+        }
+        const changes = [];
+        const unknown = [];
+        list.forEach(function (a) {
+          const oil = state.oils.find(function (o) {
+            return o.name.toLowerCase() === String(a.name).trim().toLowerCase();
+          });
+          if (!oil) {
+            unknown.push(a.name);
+            return;
+          }
+          const sg = Number(oil.density) || 0.92;
+          changes.push({ oil: oil, from: roundGram2(oil.ml * sg), to: roundGram2(Number(a.grams)), sg: sg });
+        });
+        if (changes.length === 0) {
+          showToast('Nama bibit saran AI tidak cocok dengan daftar bibitmu.');
+          return;
+        }
+        const summary = changes
+          .map(function (c) {
+            return '• ' + c.oil.name + ': ' + formatGram2(c.from) + ' g → ' + formatGram2(c.to) + ' g';
+          })
+          .join('\n');
+        const extra = unknown.length ? '\n\n(Diabaikan, tidak ada di daftar: ' + unknown.join(', ') + ')' : '';
+        if (!window.confirm('Terapkan takaran saran AI ke Meja Racik?\n\n' + summary + extra + '\n\nCek status IFRA setelahnya.')) return;
+        changes.forEach(function (c) {
+          c.oil.ml = c.sg > 0 ? roundMl4(c.to / c.sg) : 0;
+        });
+        alertedOverIds.clear();
+        closeAi();
+        switchTab('mixer');
+        renderOilCards();
+        recalculateAll();
+        showToast('Takaran saran AI diterapkan. Periksa status IFRA!');
+      }
 
       /* ---- Backup & Restore ---- */
       function buildBackupJson() {
@@ -3215,6 +4018,9 @@
       });
 
       /* Initial Boot */
+      populateIfraCategorySelect();
+      loadAiChat();
+      syncAiSettingsUI();
       applyTheme();
       applyTranslations();
       syncControlsUI();

@@ -1,0 +1,10 @@
+name = "vencerlab-ai-proxy"
+main = "worker.js"
+compatibility_date = "2026-01-01"
+
+[vars]
+ALLOWED_ORIGINS = "https://shunshun-arch.github.io,https://localhost"
+# ALLOWED_MODELS = "claude-sonnet-5-5,claude-haiku-5-5"
+
+# Kunci API JANGAN ditulis di sini. Set dengan:
+#   npx wrangler secret put ANTHROPIC_API_KEY
