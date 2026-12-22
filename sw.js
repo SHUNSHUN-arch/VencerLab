@@ -1,65 +1,48 @@
-/* VencerLab service worker
- * - index.html / navigasi: network-first (update langsung muncul), fallback ke cache saat offline
- * - aset lain (ikon, manifest): cache-first dengan pembaruan di latar belakang
- * Naikkan CACHE_VERSION setiap kali merilis perubahan besar.
- */
-const CACHE_VERSION = 'vencerlab-v7';
-const PRECACHE = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
+const CACHE_NAME = "vencerlab-cache-v4.0.0";
+const CORE_ASSETS = [
+  "./",
+  "./index.html",
+  "./manifest.json",
+  "./vencerlab-icons/icon-192.png",
+  "./vencerlab-icons/icon-512.png",
+  "./vencerlab-icons/icon-maskable-512.png"
+];
 
-self.addEventListener('install', (event) => {
+self.addEventListener("install", event => {
   event.waitUntil(
-    caches.open(CACHE_VERSION).then((cache) =>
-      // add satu per satu: kalau satu file gagal, instalasi tidak ikut gagal
-      Promise.all(PRECACHE.map((url) => cache.add(url).catch(() => {})))
-    )
-  );
-  self.skipWaiting();
-});
-
-self.addEventListener('activate', (event) => {
-  event.waitUntil(
-    caches
-      .keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_VERSION).map((k) => caches.delete(k))))
-      .then(() => self.clients.claim())
+    caches.open(CACHE_NAME).then(cache => cache.addAll(CORE_ASSETS)).then(() => self.skipWaiting())
   );
 });
 
-self.addEventListener('fetch', (event) => {
+self.addEventListener("activate", event => {
+  event.waitUntil(
+    caches.keys().then(keys =>
+      Promise.all(keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k)))
+    ).then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener("fetch", event => {
   const req = event.request;
-  if (req.method !== 'GET') return;
-  const url = new URL(req.url);
-  if (url.origin !== self.location.origin) return;
-
-  const isPage = req.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('.html');
-
-  if (isPage) {
+  if (req.method !== "GET") return;
+  const accept = req.headers.get("accept") || "";
+  if (req.mode === "navigate" || accept.includes("text/html")) {
     event.respondWith(
-      fetch(req, { cache: 'no-cache' })
-        .then((resp) => {
-          if (resp && resp.ok) {
-            const copy = resp.clone();
-            caches.open(CACHE_VERSION).then((c) => c.put('./index.html', copy)).catch(() => {});
-          }
-          return resp;
+      fetch(req)
+        .then(res => {
+          const clone = res.clone();
+          caches.open(CACHE_NAME).then(c => c.put("./index.html", clone));
+          return res;
         })
-        .catch(() => caches.match(req).then((hit) => hit || caches.match('./index.html')))
+        .catch(() => caches.match("./index.html"))
     );
     return;
   }
-
   event.respondWith(
-    caches.match(req).then((cached) => {
-      const network = fetch(req)
-        .then((resp) => {
-          if (resp && resp.ok) {
-            const copy = resp.clone();
-            caches.open(CACHE_VERSION).then((c) => c.put(req, copy)).catch(() => {});
-          }
-          return resp;
-        })
-        .catch(() => cached);
-      return cached || network;
-    })
+    caches.match(req).then(cached => cached || fetch(req).then(res => {
+      const clone = res.clone();
+      caches.open(CACHE_NAME).then(c => c.put(req, clone));
+      return res;
+    }).catch(() => cached))
   );
 });

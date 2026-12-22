@@ -1,31 +1,91 @@
 {
   "id": "./",
-  "name": "VencerLab — Perfume Formulation Studio",
+  "name": "VencerLab — Studio Racik Parfum",
   "short_name": "VencerLab",
-  "description": "Kalkulator racikan parfum DIY: takaran bibit dalam gram, ml, dan tetes, kelas konsentrasi EDT/EDP/Extrait, notes aroma top/middle/base, formula tersimpan, dan pengingat maserasi.",
-  "lang": "id",
-  "start_url": "./index.html",
+  "description": "Precision perfume blending PWA with 0.01 g / mL / drops sync, 5 lab calculators, 12 unique cute themes + custom builder, 8 languages, IFRA 51st quick check, and maceration tracker.",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "orientation": "portrait",
-  "background_color": "#0b0e14",
-  "theme_color": "#0b0e14",
+  "orientation": "portrait-primary",
+  "theme_color": "#0d111a",
+  "background_color": "#0c1018",
   "categories": [
+    "utilities",
     "lifestyle",
     "productivity"
   ],
   "icons": [
     {
-      "src": "./icon-192.png",
+      "src": "./vencerlab-icons/icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "./icon-512.png",
+      "src": "./vencerlab-icons/icon-192-2.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./vencerlab-icons/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
+    },
+    {
+      "src": "./vencerlab-icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "./screenshots/screenshot-mobile.png",
+      "sizes": "540x960",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "VencerLab Mobile"
+    },
+    {
+      "src": "./screenshots/screenshot-wide.png",
+      "sizes": "1280x720",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "VencerLab Desktop"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Racik Parfum",
+      "url": "./#racik",
+      "icons": [
+        {
+          "src": "./vencerlab-icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Kalkulator Lab",
+      "url": "./#calc",
+      "icons": [
+        {
+          "src": "./vencerlab-icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Tracker Maserasi",
+      "url": "./#tracker",
+      "icons": [
+        {
+          "src": "./vencerlab-icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
     }
   ]
 }
