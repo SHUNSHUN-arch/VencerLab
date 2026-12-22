@@ -3,7 +3,7 @@
  * - aset lain (ikon, manifest): cache-first dengan pembaruan di latar belakang
  * Naikkan CACHE_VERSION setiap kali merilis perubahan besar.
  */
-const CACHE_VERSION = 'vencerlab-v6';
+const CACHE_VERSION = 'vencerlab-v7';
 const PRECACHE = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (event) => {
